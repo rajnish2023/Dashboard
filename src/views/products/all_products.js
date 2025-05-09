@@ -1,0 +1,159 @@
+import React, { useState, useEffect } from 'react';
+import {
+  CCol, CRow, CInputGroup, CFormInput, CTable,
+  CTableBody, CTableDataCell, CTableHead, CTableHeaderCell,
+  CTableRow, CSpinner, CButton, CModal, CModalHeader,
+  CModalTitle, CModalBody, CModalFooter, CFormSwitch
+} from '@coreui/react';
+import {
+  fetchProducts, deleteProduct, updateProductStatus
+} from '../../api/api';
+
+import './productstyle.css';
+
+const ProductManagement = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [productToDelete, setProductToDelete] = useState(null);
+
+  const APP_URL = 'http://localhost:7878';
+
+  useEffect(() => {
+    loadProducts();
+  }, []);
+
+  const loadProducts = async () => {
+    setLoading(true);
+    try {
+      const response = await fetchProducts();
+      setProducts(Array.isArray(response.data.data) ? response.data.data : []);
+    } catch (error) {
+      console.error('Error fetching products:', error);
+      setProducts([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSearchChange = (e) => {
+    setSearchTerm(e.target.value);
+  };
+
+  const handleDeleteClick = (product) => {
+    setProductToDelete(product);
+    setDeleteModalVisible(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!productToDelete) return;
+    try {
+      await deleteProduct(productToDelete._id);
+      setProducts(products.filter(prod => prod._id !== productToDelete._id));
+    } catch (error) {
+      console.error('Error deleting product:', error);
+    } finally {
+      setDeleteModalVisible(false);
+      setProductToDelete(null);
+    }
+  };
+
+  const handleToggleStatus = async (product) => {
+    const updatedStatus = product.status === 'active' ? 'inactive' : 'active';
+    try {
+      await updateProductStatus(product._id, updatedStatus);
+      setProducts(prev =>
+        prev.map(prod =>
+          prod._id === product._id ? { ...prod, status: updatedStatus } : prod
+        )
+      );
+    } catch (error) {
+      console.error('Failed to update status:', error);
+    }
+  };
+
+  const filteredProducts = products.filter((product) =>
+    (product.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (product.sku ?? '').toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+    <>
+      {loading && (
+        <div className="loading-overlay">
+          <div className="loading-content">
+            <CSpinner color="primary" size="lg" />
+            <p>Please wait, your request is processing...</p>
+          </div>
+        </div>
+      )}
+
+      <CRow className="mb-3">
+        <CCol xs={6}>
+          <a href="/create-product" className="btn btn-primary">+ Add Product</a>
+        </CCol>
+        <CCol xs={6} className="d-flex justify-content-end">
+          <CInputGroup>
+            <CFormInput
+              placeholder="Search product..."
+              value={searchTerm}
+              onChange={handleSearchChange}
+            />
+          </CInputGroup>
+        </CCol>
+      </CRow>
+
+      <CTable striped hover>
+        <CTableHead>
+          <CTableRow>
+            <CTableHeaderCell>#</CTableHeaderCell>
+            <CTableHeaderCell>Title</CTableHeaderCell>
+            <CTableHeaderCell>SKU</CTableHeaderCell>
+            <CTableHeaderCell>Category</CTableHeaderCell>
+            <CTableHeaderCell>Status</CTableHeaderCell>
+            <CTableHeaderCell>Action</CTableHeaderCell>
+          </CTableRow>
+        </CTableHead>
+        <CTableBody>
+          {filteredProducts.map((prod, index) => (
+            <CTableRow key={prod._id}>
+              <CTableHeaderCell>{index + 1}</CTableHeaderCell>
+              <CTableDataCell>{prod.title}</CTableDataCell>
+              <CTableDataCell>{prod.sku}</CTableDataCell>
+              <CTableDataCell>{prod.category.title}</CTableDataCell>
+              <CTableDataCell>
+                <CFormSwitch
+                  id={`status-switch-${prod._id}`}
+                  checked={prod.status === 'active'}
+                  onChange={() => handleToggleStatus(prod)}
+                  color="primary"
+                />
+              </CTableDataCell>
+              <CTableDataCell>
+                <CButton href={`/update-product/${prod._id}`} className="mx-2" color="primary" variant="outline">Edit</CButton>
+                <CButton onClick={() => handleDeleteClick(prod)} color="danger" variant="outline">Delete</CButton>
+              </CTableDataCell>
+            </CTableRow>
+          ))}
+        </CTableBody>
+      </CTable>
+
+      {/* Delete Confirmation Modal */}
+      <CModal visible={deleteModalVisible} onClose={() => setDeleteModalVisible(false)}>
+        <CModalHeader>
+          <CModalTitle>Confirm Deletion</CModalTitle>
+        </CModalHeader>
+        <CModalBody>
+          Are you sure you want to delete product "<strong>{productToDelete?.title}</strong>"?
+        </CModalBody>
+        <CModalFooter>
+          <CButton color="secondary" onClick={() => setDeleteModalVisible(false)}>Cancel</CButton>
+          <CButton color="danger" onClick={confirmDelete}>Delete</CButton>
+        </CModalFooter>
+      </CModal>
+    </>
+  );
+};
+
+export default ProductManagement;

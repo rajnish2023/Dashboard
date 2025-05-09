@@ -109,4 +109,72 @@ export const changePassword = async (token,userData) => {
 };
 
 
+//Method For Product Category
+ 
+export const fetchProductCategories = () => API.get('/productcategory/getproductcategories');
+export const deleteProductCategory = (id) => API.delete(`/productcategory/deleteproductcategory/${id}`)
+export const updateProductCategory = (id, updatedProductCategory) => API.patch(`/productcategory/updateproductcategory/${id}`, updatedProductCategory);
+export const fetchProductCategoryById = (id) => API.get(`/productcategory/getproductcategorybyId/${id}`);
+export const updateProductCategoryStatus = (id, status) => API.patch(`/productcategory/updateproductcategorystatus/${id}`, { status });
+ 
+
+//method for create cateory with auth token and formdata
+export const createProductCategory = async (token, newCategory) => {
+  try {
+    const response = await API.post('/productcategory/createproductcategory', newCategory, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    return response;
+  } catch (error) {
+    console.error('Error creating category:', error);
+    throw error;
+  }
+};
+
+
+//Method for Product
+
+export const fetchProducts = () => API.get('/product/getproducts');
+export const deleteProduct = (id) => API.delete(`/product/deleteproduct/${id}`)
+
+export const fetchProductById = (id) => API.get(`/product/getproductbyId/${id}`);
+export const updateProductStatus = (id, status) => API.patch(`/product/updateproductstatus/${id}`, { status });
+export const createProduct = async (token, newProduct) => {
+  try {
+    const response = await API.post('/product/createproduct', newProduct, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    return response;
+  } catch (error) {
+    console.error('Error creating product:', error);
+    throw error;
+  }
+};
+export const fetchProductByCategory = (categoryId) => API.get(`/product/getproductbycategory/${categoryId}`);
+
+
+//method to update product with auth token and formdata 
+
+export const updateProduct = async (token, id, updatedProduct) => {
+  try {
+    const response = await API.patch(`/product/updateproduct/${id}`, updatedProduct, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    return response;
+  }
+  catch (error) {
+    console.error('Error updating product:', error);
+    throw error;
+  }
+};
+
+
+
+
 

@@ -1,0 +1,210 @@
+import React, { useState } from 'react';
+import {
+  CButton, CCard, CCardBody, CCardHeader,
+  CCol, CForm, CFormInput, CFormLabel,
+  CFormSelect, CFormTextarea, CFormText, CSpinner
+} from '@coreui/react';
+import { useNavigate } from 'react-router-dom';
+import { createProductCategory } from '../../api/api';
+import './productstyle.css';
+
+const ProductCategory = () => {
+  const navigate = useNavigate();
+
+  const [category, setCategory] = useState({
+    title: '',
+    slug: '',
+    description: '',
+    status: 'active',
+    image: null,
+    preview: null,
+    metaTitle: '',
+    metaDescription: '',
+    metaKeywords: ''
+  });
+
+  const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const token = localStorage.getItem('token');
+
+  const generateSlug = (title) =>
+    title.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]+/g, '');
+
+  const handleInputChange = (e) => {
+    const { name, value, files } = e.target;
+    if (name === 'image') {
+      const file = files[0];
+      setCategory((prev) => ({
+        ...prev,
+        image: file,
+        preview: file ? URL.createObjectURL(file) : prev.preview,
+      }));
+    } else {
+      setCategory((prev) => ({ ...prev, [name]: value }));
+    }
+  };
+
+  const handleTitleChange = (e) => {
+    const title = e.target.value;
+    setCategory((prev) => ({
+      ...prev,
+      title,
+      slug: generateSlug(title),
+    }));
+  };
+
+  const validateForm = () => {
+    const validationErrors = {};
+    if (!category.title) validationErrors.title = 'Title is required';
+    if (!category.slug) validationErrors.slug = 'Slug is required';
+    if (!category.description) validationErrors.description = 'Description is required';
+
+    setErrors(validationErrors);
+    return Object.keys(validationErrors).length === 0;
+  };
+
+  const handleSubmit = async () => {
+    if (!validateForm()) return;
+    setLoading(true);
+    setServerError('');
+
+    const formData = new FormData();
+    Object.entries(category).forEach(([key, value]) => {
+      if (value && key !== 'preview') {
+        formData.append(key, value);
+      }
+    });
+
+    try {
+      await createProductCategory(token, formData);
+      navigate('/product-categories');
+    } catch (error) {
+      setServerError(error.response?.data?.message || 'Something went wrong.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="product-category-container">
+      <CCard className="form-card">
+        <CCardHeader className="form-header">Create Product Category</CCardHeader>
+        <CCardBody>
+          {serverError && <p className="text-danger">{serverError}</p>}
+          {loading ? (
+            <div className="text-center py-5"><CSpinner color="primary" size="lg" /></div>
+          ) : (
+            <CForm>
+              <div className="form-grid">
+                <div className="form-section">
+                  <h5 className="section-title">Category Details</h5>
+                  <CFormLabel htmlFor="title">Title</CFormLabel>
+                  <CFormInput
+                    id="title"
+                    name="title"
+                    value={category.title}
+                    onChange={handleTitleChange}
+                    placeholder="Enter title"
+                  />
+                  {errors.title && <CFormText className="text-danger">{errors.title}</CFormText>}
+
+                  <CFormLabel htmlFor="slug" className="mt-3">Slug</CFormLabel>
+                  <CFormInput
+                    id="slug"
+                    name="slug"
+                    value={category.slug}
+                    onChange={handleInputChange}
+                    placeholder="Enter slug"
+                  />
+                  {errors.slug && <CFormText className="text-danger">{errors.slug}</CFormText>}
+                    
+                  
+                  <div className="dropzone mt-4">
+                    <label htmlFor="image">Upload Image</label>
+                    <div className="dropzone-box mt-2">
+                      <input
+                        type="file"
+                        name="image"
+                        id="image"
+                        accept="image/*"
+                        onChange={handleInputChange}
+                        className="dropzone-input"
+                      />
+                      {category.preview ? (
+                        <img src={category.preview} alt="Preview" className="image-preview" />
+                      ) : (
+                        <p>Drag & drop or click to upload</p>
+                      )}
+                    </div>
+                  </div>
+                  
+                  <CFormLabel htmlFor="description" className="mt-3">Description</CFormLabel>
+                  <CFormTextarea
+                    id="description"
+                    name="description"
+                    value={category.description}
+                    onChange={handleInputChange}
+                    rows={4}
+                  />
+                  {errors.description && <CFormText className="text-danger">{errors.description}</CFormText>}
+                </div>
+                <div className="form-section">
+                  <h5 className="section-title">SEO Details</h5>
+
+                  <CFormLabel htmlFor="metaTitle">Meta Title</CFormLabel>
+                  <CFormInput
+                    id="metaTitle"
+                    name="metaTitle"
+                    value={category.metaTitle}
+                    onChange={handleInputChange}
+                    placeholder="Enter meta title"
+                  />
+
+                  <CFormLabel htmlFor="metaKeywords" className="mt-3">Meta Keywords</CFormLabel>
+                  <CFormInput
+                    id="metaKeywords"
+                    name="metaKeywords"
+                    value={category.metaKeywords}
+                    onChange={handleInputChange}
+                    placeholder="Enter meta keywords"
+                  />
+
+                  <CFormLabel htmlFor="metaDescription" className="mt-3">Meta Description</CFormLabel>
+                  <CFormTextarea
+                    id="metaDescription"
+                    name="metaDescription"
+                    value={category.metaDescription}
+                    onChange={handleInputChange}
+                    rows={4}
+                    placeholder="Enter meta description"
+                  />
+                   
+                  <CFormLabel htmlFor="status" className="mt-3">Status</CFormLabel>
+                  <CFormSelect
+                    name="status"
+                    id="status"
+                    value={category.status}
+                    onChange={handleInputChange}
+                  >
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                  </CFormSelect>
+
+
+                </div>
+              </div>
+
+              <div className="form-actions mt-4">
+                <CButton color="primary" onClick={handleSubmit}>Create</CButton>
+                <CButton color="secondary" className="ms-2" onClick={() => navigate('/product-categories')}>Cancel</CButton>
+              </div>
+            </CForm>
+          )}
+        </CCardBody>
+      </CCard>
+    </div>
+  );
+};
+
+export default ProductCategory;

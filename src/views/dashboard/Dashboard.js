@@ -36,9 +36,9 @@ const Dashboard = () => {
         <CCol sm={4}>
           <Link to="/all-blogs" style={{ textDecoration: 'none', color: '#000' }}>
             <CCard color="primary" className="text-white mb-4">
-              <CCardHeader>Blog</CCardHeader>
+              <CCardHeader>Blogs</CCardHeader>
               <CCardBody>
-                <div className="fs-5 fw-semibold">Latest Posts</div>
+                {/* <div className="fs-5 fw-semibold">10</div> */}
                 <CButton color="light" className="mt-3">
                   <Link to="/all-blogs" style={{ textDecoration: 'none', color: '#000' }}>
                     View Blog
@@ -56,7 +56,7 @@ const Dashboard = () => {
               <CCard color="info" className="text-white mb-4">
                 <CCardHeader>Users</CCardHeader>
                 <CCardBody>
-                  <div className="fs-5 fw-semibold">Active Users</div>
+                  {/* <div className="fs-5 fw-semibold">Active Users</div> */}
                   <CButton color="light" className="mt-3">
                     View Users
                   </CButton>
@@ -68,13 +68,13 @@ const Dashboard = () => {
 
         {/* Blog Category Card (Warning) */}
         <CCol sm={4}>
-          <Link to="/all-categories" style={{ textDecoration: 'none', color: '#000' }}>
+          <Link to="/products" style={{ textDecoration: 'none', color: '#000' }}>
             <CCard color="warning" className="text-white mb-4">
-              <CCardHeader>Blog Category</CCardHeader>
+              <CCardHeader>Products</CCardHeader>
               <CCardBody>
-                <div className="fs-5 fw-semibold">Manage Categories</div>
+                {/* <div className="fs-5 fw-semibold">20</div> */}
                 <CButton color="light" className="mt-3">
-                  View Categories
+                  View Products
                 </CButton>
               </CCardBody>
             </CCard>

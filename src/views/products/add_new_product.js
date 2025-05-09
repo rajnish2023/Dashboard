@@ -1,0 +1,387 @@
+import React, { useState, useEffect } from 'react';
+import {
+  CButton, CCard, CCardBody, CCardHeader,
+  CForm, CFormInput, CFormLabel,
+  CFormSelect, CFormTextarea, CFormText, CSpinner
+} from '@coreui/react';
+import { useNavigate } from 'react-router-dom';
+import { createProduct, fetchProductCategories } from '../../api/api';
+import './productstyle.css';
+
+const CreateProduct = () => {
+  const navigate = useNavigate();
+
+  const [product, setProduct] = useState({
+    title: '',
+    slug: '',
+    sku: '',
+    brand: 'StoneDiscover',
+    description: '',
+    price: '',
+    stock: '',
+    category: '',
+    status: 'active',
+    images: [],
+    preview: [],
+    metaTitle: '',
+    metaDescription: '',
+    metaKeywords: '',
+    faqs: [{ title: '', description: '' }],
+  });
+
+  const [categories, setCategories] = useState([]);
+  const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const token = localStorage.getItem('token');
+
+  useEffect(() => {
+    loadCategories();
+  }, []);
+
+  const loadCategories = async () => {
+    try {
+      const res = await fetchProductCategories();
+      setCategories(res.data || []);
+    } catch (err) {
+      console.error('Failed to load categories:', err);
+    }
+  };
+
+  const generateSlug = (title) =>
+    title.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]+/g, '');
+
+  const handleInputChange = (e) => {
+    const { name, value, files } = e.target;
+
+    if (name === 'images') {
+      const fileArray = Array.from(files);
+      if (fileArray.length + product.images.length > 5) {
+        setErrors((prev) => ({
+          ...prev,
+          images: 'You can upload a maximum of 5 images.'
+        }));
+        return;
+      }
+
+      setProduct((prev) => ({
+        ...prev,
+        images: [...prev.images, ...fileArray],
+        preview: [...prev.preview, ...fileArray.map(file => URL.createObjectURL(file))]
+      }));
+    } else {
+      setProduct((prev) => ({ ...prev, [name]: value }));
+    }
+  };
+
+  const handleTitleChange = (e) => {
+    const title = e.target.value;
+    setProduct((prev) => ({
+      ...prev,
+      title,
+      slug: generateSlug(title),
+    }));
+  };
+
+  const handleRemoveImage = (index) => {
+    setProduct((prev) => {
+      const newImages = [...prev.images];
+      const newPreview = [...prev.preview];
+      newImages.splice(index, 1);
+      newPreview.splice(index, 1);
+      return {
+        ...prev,
+        images: newImages,
+        preview: newPreview,
+      };
+    });
+
+    setErrors((prev) => ({
+      ...prev,
+      images: '',
+    }));
+  };
+
+  const handleFaqChange = (index, field, value) => {
+    const updatedFaqs = [...product.faqs];
+    updatedFaqs[index][field] = value;
+    setProduct((prev) => ({ ...prev, faqs: updatedFaqs }));
+  };
+
+  const addFaq = () => {
+    setProduct((prev) => ({ ...prev, faqs: [...prev.faqs, { title: '', description: '' }] }));
+  };
+
+  const removeFaq = (index) => {
+    const updatedFaqs = [...product.faqs];
+    updatedFaqs.splice(index, 1);
+    setProduct((prev) => ({ ...prev, faqs: updatedFaqs }));
+  };
+
+  const validateForm = () => {
+    const validationErrors = {};
+    if (!product.title) validationErrors.title = 'Product title is required';
+    if (!product.slug) validationErrors.slug = 'Slug is required';
+    if (!product.sku) validationErrors.sku = 'SKU is required';
+    if (!product.description) validationErrors.description = 'Description is required';
+    if (!product.price) validationErrors.price = 'Price is required';
+    if (!product.stock) validationErrors.stock = 'Stock is required';
+    if (!product.category) validationErrors.category = 'Category is required';
+    if (product.images.length === 0) validationErrors.images = 'At least one image is required';
+
+    setErrors(validationErrors);
+    return Object.keys(validationErrors).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    setLoading(true);
+    setServerError('');
+
+    const formData = new FormData();
+    Object.entries(product).forEach(([key, value]) => {
+        if (key === 'preview') return;
+        if (key === 'faqs') {
+          formData.append('faqs', JSON.stringify(value));
+        } else if (Array.isArray(value)) {
+          value.forEach(val => formData.append(key, val));
+        } else {
+          formData.append(key, value);
+        }
+      });
+
+    try {
+      await createProduct(token, formData);
+      navigate('/products');
+    } catch (error) {
+      setServerError(error.response?.data?.message || 'Something went wrong.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="product-category-container">
+      <CCard className="form-card">
+        <CCardHeader className="form-header">Create Product</CCardHeader>
+        <CCardBody>
+          {serverError && <p className="text-danger">{serverError}</p>}
+          {loading ? (
+            <div className="text-center py-5"><CSpinner color="primary" size="lg" /></div>
+          ) : (
+            <CForm onSubmit={handleSubmit}>
+              <div className="form-grid">
+                <div className="form-section">
+                  <h5 className="section-title">Product Details</h5>
+
+                  <CFormLabel htmlFor="title">Name</CFormLabel>
+                  <CFormInput
+                    id="title"
+                    name="title"
+                    value={product.title}
+                    onChange={handleTitleChange}
+                    placeholder="Enter product name"
+                  />
+                  {errors.title && <CFormText className="text-danger">{errors.title}</CFormText>}
+
+                  <CFormLabel htmlFor="slug" className="mt-3">Slug</CFormLabel>
+                  <CFormInput
+                    id="slug"
+                    name="slug"
+                    value={product.slug}
+                    onChange={handleInputChange}
+                    placeholder="Enter slug"
+                  />
+                  {errors.slug && <CFormText className="text-danger">{errors.slug}</CFormText>}
+
+                  <CFormLabel htmlFor="sku" className="mt-3">SKU</CFormLabel>
+                  <CFormInput
+                    id="sku"
+                    name="sku"
+                    value={product.sku}
+                    onChange={handleInputChange}
+                    placeholder="Enter SKU"
+                  />
+                  {errors.sku && <CFormText className="text-danger">{errors.sku}</CFormText>}
+
+                  <CFormLabel htmlFor="brand" className="mt-3">Brand</CFormLabel>
+                  <CFormInput
+                    id="brand"
+                    name="brand"
+                    value={product.brand}
+                    disabled
+                  />
+
+                  <CFormLabel htmlFor="price" className="mt-3">Price</CFormLabel>
+                  <CFormInput
+                    id="price"
+                    name="price"
+                    type="number"
+                    value={product.price}
+                    onChange={handleInputChange}
+                    placeholder="Enter price"
+                  />
+                  {errors.price && <CFormText className="text-danger">{errors.price}</CFormText>}
+
+                  <CFormLabel htmlFor="stock" className="mt-3">Stock</CFormLabel>
+                  <CFormInput
+                    id="stock"
+                    name="stock"
+                    type="number"
+                    value={product.stock}
+                    onChange={handleInputChange}
+                    placeholder="Enter stock quantity"
+                  />
+                  {errors.stock && <CFormText className="text-danger">{errors.stock}</CFormText>}
+
+                  <CFormLabel htmlFor="category" className="mt-3">Category</CFormLabel>
+                  <CFormSelect
+                    id="category"
+                    name="category"
+                    value={product.category}
+                    onChange={handleInputChange}
+                  >
+                    <option value="">Select a category</option>
+                    {categories.map(cat => (
+                      <option key={cat._id} value={cat._id}>{cat.title}</option>
+                    ))}
+                  </CFormSelect>
+                  {errors.category && <CFormText className="text-danger">{errors.category}</CFormText>}
+
+                  <div className="dropzone mt-4">
+                    <label htmlFor="images">Upload Images (Max 5)</label>
+                    <div className="dropzone-box mt-2">
+                      <input
+                        type="file"
+                        name="images"
+                        id="images"
+                        accept="image/*"
+                        multiple
+                        onChange={handleInputChange}
+                        className="dropzone-input"
+                      />
+                      {product.preview.length > 0 ? (
+                        <div className="image-preview-container">
+                          {product.preview.map((img, idx) => (
+                            <div className="preview-box" key={idx}>
+                              <img src={img} alt={`Preview-${idx}`} className="image-preview" />
+                              <button
+                                type="button"
+                                className="remove-image-button"
+                                onClick={() => handleRemoveImage(idx)}
+                              >
+                                &times;
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p>Drag & drop or click to upload (Max 5 images)</p>
+                      )}
+                    </div>
+                  </div>
+                  {errors.images && <CFormText className="text-danger">{errors.images}</CFormText>}
+
+                  <CFormLabel htmlFor="description" className="mt-3">Description</CFormLabel>
+                  <CFormTextarea
+                    id="description"
+                    name="description"
+                    value={product.description}
+                    onChange={handleInputChange}
+                    rows={4}
+                  />
+                  {errors.description && <CFormText className="text-danger">{errors.description}</CFormText>}
+                </div>
+
+                <div className="form-section">
+                  <h5 className="section-title">SEO & Status</h5>
+
+                  <CFormLabel htmlFor="metaTitle">Meta Title</CFormLabel>
+                  <CFormInput
+                    id="metaTitle"
+                    name="metaTitle"
+                    value={product.metaTitle}
+                    onChange={handleInputChange}
+                    placeholder="Enter meta title"
+                  />
+
+                  <CFormLabel htmlFor="metaKeywords" className="mt-3">Meta Keywords</CFormLabel>
+                  <CFormInput
+                    id="metaKeywords"
+                    name="metaKeywords"
+                    value={product.metaKeywords}
+                    onChange={handleInputChange}
+                    placeholder="Enter meta keywords"
+                  />
+
+                  <CFormLabel htmlFor="metaDescription" className="mt-3">Meta Description</CFormLabel>
+                  <CFormTextarea
+                    id="metaDescription"
+                    name="metaDescription"
+                    value={product.metaDescription}
+                    onChange={handleInputChange}
+                    rows={4}
+                    placeholder="Enter meta description"
+                  />
+
+                  <CFormLabel htmlFor="status" className="mt-3">Status</CFormLabel>
+                  <CFormSelect
+                    name="status"
+                    id="status"
+                    value={product.status}
+                    onChange={handleInputChange}
+                  >
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                  </CFormSelect>
+
+                  <h5 className="section-title mt-4">FAQs</h5>
+                  {product.faqs.map((faq, idx) => (
+                    <div className="faq-box mb-3" key={idx}>
+                      <CFormLabel>FAQ Title</CFormLabel>
+                      <CFormInput
+                        type="text"
+                        value={faq.title}
+                        onChange={(e) => handleFaqChange(idx, 'title', e.target.value)}
+                        placeholder="Enter FAQ title"
+                      />
+                      <CFormLabel className="mt-2">FAQ Description</CFormLabel>
+                      <CFormTextarea
+                        rows={3}
+                        value={faq.description}
+                        onChange={(e) => handleFaqChange(idx, 'description', e.target.value)}
+                        placeholder="Enter FAQ description"
+                      />
+                      {product.faqs.length > 1 && (
+                        <CButton
+                          color="danger"
+                          size="sm"
+                          className="mt-2"
+                          onClick={() => removeFaq(idx)}
+                        >
+                          Remove
+                        </CButton>
+                      )}
+                    </div>
+                  ))}
+                  <CButton color="info" className="mt-2" onClick={addFaq}>
+                    + Add FAQ
+                  </CButton>
+                </div>
+              </div>
+
+              <div className="form-actions mt-4">
+                <CButton color="primary" type="submit">Create</CButton>
+                <CButton color="secondary" className="ms-2" onClick={() => navigate('/products')}>Cancel</CButton>
+              </div>
+            </CForm>
+          )}
+        </CCardBody>
+      </CCard>
+    </div>
+  );
+};
+
+export default CreateProduct;

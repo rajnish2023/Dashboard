@@ -6,7 +6,9 @@ import {
   cilSpeedometer,
   cilDescription,
   cilGroup,
-  cilCloudUpload
+  cilCloudUpload,
+  cilBasket,
+  cilCart,
 } from '@coreui/icons'
 import { CNavGroup, CNavItem, CNavTitle } from '@coreui/react'
 
@@ -65,6 +67,79 @@ const _nav = [
       
     ],
   },
+
+  {
+    component: CNavTitle,
+    name: 'Product Management',
+  },
+  {
+    component: CNavGroup,
+    name: 'Categories',
+    to: '/product-categories',
+    icon: <CIcon icon={cilBasket} customClassName="nav-icon" />,
+    items: [
+      {
+        component: CNavItem,
+        name: 'All Categories',
+        to: '/product-categories',
+      },
+      {
+        component: CNavItem,
+        name: 'Create New',
+        to: '/create-product-category',
+      },
+       
+    ],
+  },
+  {
+    component: CNavGroup,
+    name: 'Products',
+    to: '/prouducts',
+    icon: <CIcon icon={cilCart} customClassName="nav-icon" />,
+    items: [
+      {
+        component: CNavItem,
+        name: 'All Products',
+        to: '/products',
+      },
+      {
+        component: CNavItem,
+        name: 'Create New',
+        to: '/create-product',
+      },
+      
+    ],
+  },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   
   {
     component: CNavTitle,

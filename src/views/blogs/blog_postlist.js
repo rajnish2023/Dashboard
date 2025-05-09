@@ -87,12 +87,8 @@ const BlogPostList = () => {
                 <CTableDataCell>{post.category.title}</CTableDataCell>
                 <CTableDataCell>{post.status}</CTableDataCell>
                 <CTableDataCell>
-                <CButton className="mx-3" color="info">
-                <Link to={`/blog-post/update/${post._id}`} style={{ color: 'white' }}>Edit</Link>
-                </CButton>
-                <CButton className="mx-3" color="warning">
-                <Link to ={`https://www.crmforceplus.com/blog/preview/${post.slug}`} target='_blank'>Preview</Link>
-                </CButton>
+                <CButton href={`/blog-post/update/${post._id}`} className="mx-2" color="primary" variant="outline">Edit</CButton>
+                <CButton href={`https://www.crmforceplus.com/blog/preview/${post.slug}`} className="mx-2" color="warning" variant="outline">Preview</CButton>
                   {/* <CButton color="danger" onClick={() => handleDeletePost(post._id)}>Delete</CButton> */}
                 </CTableDataCell>
               </CTableRow>

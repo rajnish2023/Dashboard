@@ -18,6 +18,20 @@ const ChangePassword = React.lazy(() => import('./views/users/changepassword'))
 
 //user
 const UserList = React.lazy(() => import('./views/users/all_user'))
+
+
+//productCategory 
+const ProductCategoryList = React.lazy(() => import('./views/products/all_categories'))
+const ProductCategoryCreate = React.lazy(() => import('./views/products/add_new_category'))
+const ProductCategoryEdit = React.lazy(() => import('./views/products/edit_category'))
+
+//Product
+const ProductList = React.lazy(() => import('./views/products/all_products'))
+const ProductCreate = React.lazy(() => import('./views/products/add_new_product'))
+const ProductEdit = React.lazy(() => import('./views/products/edit_product'))
+
+
+
 import PrivateRoute from './PrivateRoute';
 
 const routes = [
@@ -29,7 +43,15 @@ const routes = [
   { path: '/all-categories', name: 'Blog Categories', element: <PrivateRoute element={BlogCategoryList} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
   { path: '/all-users', name: 'Users', element: <PrivateRoute element={UserList} allowedRoles={['superAdmin']} /> },
   { path: '/user-profile', name: 'User Profile', element: <PrivateRoute element={UserProfile} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
-  { path: '/user-change-password', name: 'User Change Password', element: <PrivateRoute element={ChangePassword} allowedRoles={['superAdmin','seo-expert','content-writer']} /> }
+  { path: '/user-change-password', name: 'User Change Password', element: <PrivateRoute element={ChangePassword} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
+
+  { path: '/product-categories', name: 'Product Categories', element: <PrivateRoute element={ProductCategoryList} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
+
+  { path: '/create-product-category', name: 'Create Product Category', element: <PrivateRoute element={ProductCategoryCreate} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
+  { path: '/update-product-category/:id', name: 'Edit Product Category', element: <PrivateRoute element={ProductCategoryEdit} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
+  { path: '/products', name: 'Products', element: <PrivateRoute element={ProductList} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
+  { path: '/create-product', name: 'Create Product', element: <PrivateRoute element={ProductCreate} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
+  { path: '/update-product/:id', name: 'Edit Product', element: <PrivateRoute element={ProductEdit} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
 ]
 
 export default routes
