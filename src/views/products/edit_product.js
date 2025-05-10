@@ -235,7 +235,7 @@ const UpdateProduct = () => {
                                     <div className="image-list">
                                         {product.existingImages.filter(img => !removedImages.includes(img)).map((img, idx) => (
                                             <div className="image-item" key={`existing-${idx}`}>
-                                                <img src={`${APP_URL}/uploads/products/${img}`} className="image-preview" alt="" />
+                                                <img src={`${APP_URL}/uploads/${img}`} className="image-preview" alt="" />
                                                 <button type="button" className="remove-btn" onClick={() => setRemovedImages(prev => [...prev, img])}>✖</button>
                                             </div>
                                         ))}
