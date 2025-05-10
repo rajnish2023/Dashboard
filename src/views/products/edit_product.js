@@ -7,6 +7,7 @@ import {
 import { useNavigate, useParams } from 'react-router-dom';
 import { updateProduct, fetchProductById, fetchProductCategories } from '../../api/api';
 import './productstyle.css';
+import { Editor } from '@tinymce/tinymce-react';
 
 const UpdateProduct = () => {
     const { id } = useParams();
@@ -106,7 +107,9 @@ const UpdateProduct = () => {
     };
 
 
-
+    const handleEditorChange = (content) => {
+        setProduct(prev => ({ ...prev, description: content }));
+    };
 
 
 
@@ -124,6 +127,7 @@ const UpdateProduct = () => {
         return Object.keys(validationErrors).length === 0;
     };
 
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!validateForm()) return;
@@ -134,13 +138,13 @@ const UpdateProduct = () => {
         Object.entries(product).forEach(([key, value]) => {
             if (['preview', 'existingImages'].includes(key)) return;
             if (key === 'faqs') {
-              formData.append('faqs', JSON.stringify(value));
+                formData.append('faqs', JSON.stringify(value));
             } else if (Array.isArray(value)) {
-              value.forEach(val => formData.append(key, val));
+                value.forEach(val => formData.append(key, val));
             } else {
-              formData.append(key, value);
+                formData.append(key, value);
             }
-          });
+        });
 
         product.existingImages
             .filter(img => !removedImages.includes(img))
@@ -248,7 +252,19 @@ const UpdateProduct = () => {
                                     </div>
 
                                     <CFormLabel className="mt-3" htmlFor="description">Description</CFormLabel>
-                                    <CFormTextarea id="description" name="description" value={product.description} onChange={handleInputChange} rows={4} />
+                                    <Editor
+                                        apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
+                                        value={product.description}
+                                        onEditorChange={handleEditorChange}
+                                        init={{
+                                            height: 500,
+                                            menubar: true,
+                                            plugins: ['image', 'link', 'code', 'lists', 'table', 'fullscreen'],
+                                            toolbar:
+                                                'undo redo | bold italic | alignleft aligncenter alignright | image | link | h1 h2 h3 h4 h5 h6 | code | fullscreen |numlist bullist',
+                                            content_style: 'h1,h2,h3,h4,h5,h6 { color: #000; }',
+                                        }}
+                                    />
                                     {errors.description && <CFormText className="text-danger">{errors.description}</CFormText>}
 
                                     <CFormLabel className="mt-3" htmlFor="price">Price</CFormLabel>

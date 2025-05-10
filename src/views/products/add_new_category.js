@@ -7,6 +7,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { createProductCategory } from '../../api/api';
 import './productstyle.css';
+import { Editor } from '@tinymce/tinymce-react';
 
 const ProductCategory = () => {
   const navigate = useNavigate();
@@ -30,6 +31,10 @@ const ProductCategory = () => {
 
   const generateSlug = (title) =>
     title.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]+/g, '');
+
+  const handleEditorChange = (content) => {
+    setCategory((prev) => ({ ...prev, description: content }));
+  };
 
   const handleInputChange = (e) => {
     const { name, value, files } = e.target;
@@ -140,13 +145,19 @@ const ProductCategory = () => {
                   </div>
                   
                   <CFormLabel htmlFor="description" className="mt-3">Description</CFormLabel>
-                  <CFormTextarea
-                    id="description"
-                    name="description"
-                    value={category.description}
-                    onChange={handleInputChange}
-                    rows={4}
-                  />
+                  <Editor
+                      apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
+                      value={category.description}
+                      onEditorChange={handleEditorChange}
+                        init={{
+                             height: 500,
+                             menubar: true,
+                             plugins: ['image', 'link', 'code', 'lists', 'table', 'fullscreen'],
+                             toolbar:
+                              'undo redo | bold italic | alignleft aligncenter alignright | image | link | h1 h2 h3 h4 h5 h6 | code | fullscreen |numlist bullist',
+                             content_style: 'h1,h2,h3,h4,h5,h6 { color: #000; }',
+                             }}
+                                />
                   {errors.description && <CFormText className="text-danger">{errors.description}</CFormText>}
                 </div>
                 <div className="form-section">

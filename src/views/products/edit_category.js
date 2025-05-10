@@ -7,6 +7,7 @@ import {
 import { useNavigate, useParams } from 'react-router-dom';
 import { fetchProductCategoryById, updateProductCategory } from '../../api/api';
 import './productstyle.css';
+import { Editor } from '@tinymce/tinymce-react';
 
 const ProductCategoryUpdate = () => {
     const navigate = useNavigate();
@@ -65,6 +66,10 @@ const ProductCategoryUpdate = () => {
 
         setErrors(validationErrors);
         return Object.keys(validationErrors).length === 0;
+    };
+
+    const handleEditorChange = (content) => {
+        setCategory((prev) => ({ ...prev, description: content }));
     };
 
     const handleSubmit = async () => {
@@ -168,12 +173,18 @@ const ProductCategoryUpdate = () => {
                                     </div>
 
                                     <CFormLabel htmlFor="description" className="mt-3">Description</CFormLabel>
-                                    <CFormTextarea
-                                        id="description"
-                                        name="description"
+                                    <Editor
+                                        apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
                                         value={category.description}
-                                        onChange={handleInputChange}
-                                        rows={4}
+                                        onEditorChange={handleEditorChange}
+                                        init={{
+                                            height: 500,
+                                            menubar: true,
+                                            plugins: ['image', 'link', 'code', 'lists', 'table', 'fullscreen'],
+                                            toolbar:
+                                                'undo redo | bold italic | alignleft aligncenter alignright | image | link | h1 h2 h3 h4 h5 h6 | code | fullscreen |numlist bullist',
+                                            content_style: 'h1,h2,h3,h4,h5,h6 { color: #000; }',
+                                        }}
                                     />
                                     {errors.description && <CFormText className="text-danger">{errors.description}</CFormText>}
                                 </div>
