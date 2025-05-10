@@ -32,7 +32,7 @@ const Gallery = ({ className }) => {
   const [galleries, setGalleries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const APP_URL = 'https://crmfoceplus-backend.onrender.com';
+  const APP_URL = 'https://stonediscoveruk-apibackend.onrender.com';
 
   // Fetch galleries on component mount
   useEffect(() => {
