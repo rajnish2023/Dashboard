@@ -130,7 +130,7 @@ const Gallery = ({ className }) => {
         ) : (
           galleries.map((gallery) => (
             gallery.images.map((image, index) => (
-              <CCol sm={6} xl={3} key={gallery._id + '-' + index}>
+              <CCol sm={6} xl={4} key={gallery._id + '-' + index}>
                 <CCard className="mb-4 position-relative">
                   <CCardImage
                     orientation="top"
