@@ -159,6 +159,7 @@ const Gallery = ({ className }) => {
         )}
       </CRow>
 
+
       {/* Modal for Uploading Images */}
       <CModal visible={modalVisible} onClose={() => setModalVisible(false)} size="lg">
         <CModalHeader closeButton>
