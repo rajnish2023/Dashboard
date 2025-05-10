@@ -18,7 +18,7 @@ const ProductManagement = () => {
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [productToDelete, setProductToDelete] = useState(null);
 
-  const APP_URL = 'http://localhost:7878';
+  const APP_URL = 'https://stonediscoveruk-apibackend.onrender.com';
 
   useEffect(() => {
     loadProducts();

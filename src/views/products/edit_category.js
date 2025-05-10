@@ -29,7 +29,7 @@ const ProductCategoryUpdate = () => {
     const [loading, setLoading] = useState(false);
     const [fetching, setFetching] = useState(true);
     const token = localStorage.getItem('token');
-    const APP_URL = 'http://localhost:7878';
+    const APP_URL = 'https://stonediscoveruk-apibackend.onrender.com';
 
     const generateSlug = (title) =>
         title.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]+/g, '');

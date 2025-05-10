@@ -12,7 +12,7 @@ const UpdateProduct = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const token = localStorage.getItem('token');
-    const APP_URL = 'http://localhost:7878';
+    const APP_URL = 'https://stonediscoveruk-apibackend.onrender.com';
 
     const [product, setProduct] = useState({
         title: '', slug: '', sku: '', brand: 'StoneDiscover',
