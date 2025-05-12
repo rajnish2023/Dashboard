@@ -22,7 +22,8 @@ const ProductCategoryUpdate = () => {
         preview: null,
         metaTitle: '',
         metaDescription: '',
-        metaKeywords: ''
+        metaKeywords: '',
+        faqs: [{ title: '', description: '' }],
     });
 
     const [errors, setErrors] = useState({});
@@ -58,6 +59,29 @@ const ProductCategoryUpdate = () => {
         }));
     };
 
+    const handleFaqChange = (index, field, value) => {
+        setCategory((prev) => {
+            const updatedFaqs = [...prev.faqs];
+            updatedFaqs[index][field] = value;
+            return { ...prev, faqs: updatedFaqs };
+        });
+    };
+
+    const addFaq = () => {
+        setCategory((prev) => ({
+            ...prev,
+            faqs: [...prev.faqs, { title: '', description: '' }],
+        }));
+    };
+
+    const removeFaq = (index) => {
+        setCategory((prev) => {
+            const updatedFaqs = [...prev.faqs];
+            updatedFaqs.splice(index, 1);
+            return { ...prev, faqs: updatedFaqs };
+        });
+    };
+
     const validateForm = () => {
         const validationErrors = {};
         if (!category.title) validationErrors.title = 'Title is required';
@@ -79,10 +103,15 @@ const ProductCategoryUpdate = () => {
 
         const formData = new FormData();
         Object.entries(category).forEach(([key, value]) => {
-            if (value && key !== 'preview') {
-                formData.append(key, value);
+            if (key === 'preview') return;
+            if (key === 'faqs') {
+              formData.append('faqs', JSON.stringify(value));
+            } else if (Array.isArray(value)) {
+              value.forEach(val => formData.append(key, val));
+            } else if (value) {
+              formData.append(key, value);
             }
-        });
+          });
 
         try {
             await updateProductCategory(id, formData);
@@ -229,6 +258,42 @@ const ProductCategoryUpdate = () => {
                                         <option value="active">Active</option>
                                         <option value="inactive">Inactive</option>
                                     </CFormSelect>
+
+                                    <div className="form-section">
+                                        <h5 className="section-title mt-4">FAQs</h5>
+                                        {category.faqs.map((faq, idx) => (
+                                            <div key={idx} className="mb-3">
+                                                <CFormLabel>Question #{idx + 1}</CFormLabel>
+                                                <CFormInput
+                                                    value={faq.title}
+                                                    onChange={(e) => handleFaqChange(idx, 'title', e.target.value)}
+                                                    placeholder="Enter Title"
+                                                    className="mb-2"
+                                                />
+                                                <CFormLabel>Answer</CFormLabel>
+                                                <CFormTextarea
+                                                    value={faq.description}
+                                                    onChange={(e) => handleFaqChange(idx, 'description', e.target.value)}
+                                                    rows={2}
+                                                    placeholder="Enter Description"
+                                                />
+                                                <div className="text-end">
+                                                    <CButton
+                                                        color="danger"
+                                                        size="sm"
+                                                        className="mt-2"
+                                                        variant="outline"
+                                                        onClick={() => removeFaq(idx)}
+                                                        disabled={category.faqs.length === 1}
+                                                    >
+                                                        Remove
+                                                    </CButton>
+                                                </div>
+                                            </div>
+                                        ))}
+                                        <CButton color="info" onClick={addFaq} variant="outline" className="mt-2">+ Add FAQ</CButton>
+                                    </div>
+
                                 </div>
                             </div>
 

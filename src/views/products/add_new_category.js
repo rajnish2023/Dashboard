@@ -21,7 +21,8 @@ const ProductCategory = () => {
     preview: null,
     metaTitle: '',
     metaDescription: '',
-    metaKeywords: ''
+    metaKeywords: '',
+    faqs: [{ title: '', description: '' }],
   });
 
   const [errors, setErrors] = useState({});
@@ -59,6 +60,26 @@ const ProductCategory = () => {
     }));
   };
 
+  const handleFaqChange = (index, field, value) => {
+    const updatedFaqs = [...category.faqs];
+    updatedFaqs[index][field] = value;
+    setCategory((prev) => ({ ...prev, faqs: updatedFaqs }));
+  };
+
+  const addFaq = () => {
+    setCategory((prev) => ({
+      ...prev,
+      faqs: [...prev.faqs, { title: '', description: '' }],
+    }));
+  };
+
+  const removeFaq = (index) => {
+    const updatedFaqs = [...category.faqs];
+    updatedFaqs.splice(index, 1);
+    setCategory((prev) => ({ ...prev, faqs: updatedFaqs }));
+  };
+
+
   const validateForm = () => {
     const validationErrors = {};
     if (!category.title) validationErrors.title = 'Title is required';
@@ -76,7 +97,12 @@ const ProductCategory = () => {
 
     const formData = new FormData();
     Object.entries(category).forEach(([key, value]) => {
-      if (value && key !== 'preview') {
+      if (key === 'preview') return;
+      if (key === 'faqs') {
+        formData.append('faqs', JSON.stringify(value));
+      } else if (Array.isArray(value)) {
+        value.forEach(val => formData.append(key, val));
+      } else if (value) {
         formData.append(key, value);
       }
     });
@@ -123,8 +149,8 @@ const ProductCategory = () => {
                     placeholder="Enter slug"
                   />
                   {errors.slug && <CFormText className="text-danger">{errors.slug}</CFormText>}
-                    
-                  
+
+
                   <div className="dropzone mt-4">
                     <label htmlFor="image">Upload Image</label>
                     <div className="dropzone-box mt-2">
@@ -143,21 +169,21 @@ const ProductCategory = () => {
                       )}
                     </div>
                   </div>
-                  
+
                   <CFormLabel htmlFor="description" className="mt-3">Description</CFormLabel>
                   <Editor
-                      apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
-                      value={category.description}
-                      onEditorChange={handleEditorChange}
-                        init={{
-                             height: 500,
-                             menubar: true,
-                             plugins: ['image', 'link', 'code', 'lists', 'table', 'fullscreen'],
-                             toolbar:
-                              'undo redo | bold italic | alignleft aligncenter alignright | image | link | h1 h2 h3 h4 h5 h6 | code | fullscreen |numlist bullist',
-                             content_style: 'h1,h2,h3,h4,h5,h6 { color: #000; }',
-                             }}
-                                />
+                    apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
+                    value={category.description}
+                    onEditorChange={handleEditorChange}
+                    init={{
+                      height: 500,
+                      menubar: true,
+                      plugins: ['image', 'link', 'code', 'lists', 'table', 'fullscreen'],
+                      toolbar:
+                        'undo redo | bold italic | alignleft aligncenter alignright | image | link | h1 h2 h3 h4 h5 h6 | code | fullscreen |numlist bullist',
+                      content_style: 'h1,h2,h3,h4,h5,h6 { color: #000; }',
+                    }}
+                  />
                   {errors.description && <CFormText className="text-danger">{errors.description}</CFormText>}
                 </div>
                 <div className="form-section">
@@ -190,7 +216,7 @@ const ProductCategory = () => {
                     rows={4}
                     placeholder="Enter meta description"
                   />
-                   
+
                   <CFormLabel htmlFor="status" className="mt-3">Status</CFormLabel>
                   <CFormSelect
                     name="status"
@@ -202,6 +228,39 @@ const ProductCategory = () => {
                     <option value="inactive">Inactive</option>
                   </CFormSelect>
 
+                  <h5 className="section-title mt-4">FAQs</h5>
+                  {category.faqs.map((faq, idx) => (
+                    <div className="faq-box mb-3" key={idx}>
+                      <CFormLabel>FAQ Title</CFormLabel>
+                      <CFormInput
+                        type="text"
+                        value={faq.title}
+                        onChange={(e) => handleFaqChange(idx, 'title', e.target.value)}
+                        placeholder="Enter FAQ title"
+                      />
+                      <CFormLabel className="mt-2">FAQ Description</CFormLabel>
+                      <CFormTextarea
+                        rows={3}
+                        value={faq.description}
+                        onChange={(e) => handleFaqChange(idx, 'description', e.target.value)}
+                        placeholder="Enter FAQ description"
+                      />
+                      {category.faqs.length > 1 && (
+                        <CButton
+                          color="danger"
+                          size="sm"
+                          className="mt-2"
+                          variant="outline"
+                          onClick={() => removeFaq(idx)}
+                        >
+                          Remove
+                        </CButton>
+                      )}
+                    </div>
+                  ))}
+                  <CButton color="info" className="mt-2" variant="outline" onClick={addFaq}>
+                    + Add FAQ
+                  </CButton>
 
                 </div>
               </div>
