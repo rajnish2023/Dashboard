@@ -19,6 +19,10 @@ const ProductCategoryUpdate = () => {
         description: '',
         status: 'active',
         image: null,
+        categoryicon: null,
+        featuredimage: null,
+        previewcateicon: null,
+        categoryfeaturedpreview: null,
         preview: null,
         metaTitle: '',
         metaDescription: '',
@@ -45,7 +49,25 @@ const ProductCategoryUpdate = () => {
                 image: file,
                 preview: file ? URL.createObjectURL(file) : prev.preview,
             }));
-        } else {
+        }
+        else if (name === 'categoryicon') {
+            const file = files[0];
+            setCategory((prev) => ({
+                ...prev,
+                categoryicon: file,
+                previewcateicon: file ? URL.createObjectURL(file) : prev.previewcateicon,
+            }));
+        }
+        else if (name === 'featuredimage') {
+            const file = files[0];
+            setCategory((prev) => ({
+                ...prev,
+                featuredimage: file,
+                categoryfeaturedpreview: file ? URL.createObjectURL(file) : prev.categoryfeaturedpreview,
+            }));
+        }
+        
+        else {
             setCategory((prev) => ({ ...prev, [name]: value }));
         }
     };
@@ -130,6 +152,9 @@ const ProductCategoryUpdate = () => {
                 setCategory({
                     ...data.data,
                     preview: data.data.image ? `${APP_URL}/uploads/${data.data.image}` : null,
+                    previewcateicon: data.data.categoryicon? `${APP_URL}/uploads/${data.data.categoryicon}` : null,
+                    categoryfeaturedpreview: data.data.featuredimage? `${APP_URL}/uploads/${data.data.featuredimage}` : null,
+
                 });
             } catch (error) {
                 setServerError('Failed to fetch category details.');
@@ -258,6 +283,44 @@ const ProductCategoryUpdate = () => {
                                         <option value="active">Active</option>
                                         <option value="inactive">Inactive</option>
                                     </CFormSelect>
+
+                                    <div className="dropzone mt-4">
+                    <label htmlFor="image">Upload Category Icon</label>
+                    <div className="dropzone-box mt-2">
+                      <input
+                        type="file"
+                        name="categoryicon"
+                        id="cimage"
+                        accept="image/*"
+                        onChange={handleInputChange}
+                        className="dropzone-input"
+                      />
+                      {category.previewcateicon ? (
+                        <img src={category.previewcateicon} alt="Preview" className="image-preview" />
+                      ) : (
+                        <p>Drag & drop or click to upload</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="dropzone mt-4">
+                    <label htmlFor="image">Upload Featured Image</label>
+                    <div className="dropzone-box mt-2">
+                      <input
+                        type="file"
+                        name="featuredimage"
+                        id="fimage"
+                        accept="image/*"
+                        onChange={handleInputChange}
+                        className="dropzone-input"
+                      />
+                      {category.categoryfeaturedpreview ? (
+                        <img src={category.categoryfeaturedpreview} alt="Preview" className="image-preview" />
+                      ) : (
+                        <p>Drag & drop or click to upload</p>
+                      )}
+                    </div>
+                  </div>
 
                                     <div className="form-section">
                                         <h5 className="section-title mt-4">FAQs</h5>

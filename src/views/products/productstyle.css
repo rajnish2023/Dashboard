@@ -386,3 +386,9 @@ CFormSelect:focus {
 .form-actions CButton:first-child {
   margin-right: 10px;
 }
+
+label{
+  font-weight: 600;
+  color: #343a40;
+  font-size: 13px !important;
+}

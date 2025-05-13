@@ -18,6 +18,10 @@ const ProductCategory = () => {
     description: '',
     status: 'active',
     image: null,
+    categoryicon: null,
+    featuredimage: null,
+    categoryfeaturedpreview: null,
+    previewcateicon: null,
     preview: null,
     metaTitle: '',
     metaDescription: '',
@@ -46,7 +50,25 @@ const ProductCategory = () => {
         image: file,
         preview: file ? URL.createObjectURL(file) : prev.preview,
       }));
-    } else {
+    }
+    else if (name === 'categoryicon') {
+      const file = files[0];
+      setCategory((prev) => ({
+        ...prev,
+        categoryicon: file,
+        previewcateicon: file ? URL.createObjectURL(file) : prev.previewcateicon,
+      }));
+    }
+    else if (name === 'featuredimage') {
+      const file = files[0];
+      setCategory((prev) => ({
+        ...prev,
+        featuredimage: file,
+        categoryfeaturedpreview: file ? URL.createObjectURL(file) : prev.categoryfeaturedpreview,
+      }));
+    }
+    
+    else {
       setCategory((prev) => ({ ...prev, [name]: value }));
     }
   };
@@ -152,7 +174,7 @@ const ProductCategory = () => {
 
 
                   <div className="dropzone mt-4">
-                    <label htmlFor="image">Upload Image</label>
+                    <label htmlFor="image">Upload Banner Image</label>
                     <div className="dropzone-box mt-2">
                       <input
                         type="file"
@@ -216,7 +238,46 @@ const ProductCategory = () => {
                     rows={4}
                     placeholder="Enter meta description"
                   />
+                   
+                   <div className="dropzone mt-4">
+                    <label htmlFor="image">Upload Category Icon</label>
+                    <div className="dropzone-box mt-2">
+                      <input
+                        type="file"
+                        name="categoryicon"
+                        id="cimage"
+                        accept="image/*"
+                        onChange={handleInputChange}
+                        className="dropzone-input"
+                      />
+                      {category.previewcateicon ? (
+                        <img src={category.previewcateicon} alt="Preview" className="image-preview" />
+                      ) : (
+                        <p>Drag & drop or click to upload</p>
+                      )}
+                    </div>
+                  </div>
 
+                  <div className="dropzone mt-4">
+                    <label htmlFor="image">Upload Featured Image</label>
+                    <div className="dropzone-box mt-2">
+                      <input
+                        type="file"
+                        name="featuredimage"
+                        id="fimage"
+                        accept="image/*"
+                        onChange={handleInputChange}
+                        className="dropzone-input"
+                      />
+                      {category.categoryfeaturedpreview ? (
+                        <img src={category.categoryfeaturedpreview} alt="Preview" className="image-preview" />
+                      ) : (
+                        <p>Drag & drop or click to upload</p>
+                      )}
+                    </div>
+                  </div>
+                   
+                   
                   <CFormLabel htmlFor="status" className="mt-3">Status</CFormLabel>
                   <CFormSelect
                     name="status"
