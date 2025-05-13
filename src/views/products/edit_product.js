@@ -80,7 +80,17 @@ const UpdateProduct = () => {
                 images: [...prev.images, ...fileArray],
                 preview: [...prev.preview, ...fileArray.map(file => URL.createObjectURL(file))]
             }));
-        } else {
+        }
+
+        else if(name ==='featuredimage') {
+            const file = files[0];
+            setProduct((prev) => ({
+                ...prev,
+                featuredimage: file,
+            }));
+        }
+        
+        else {
             setProduct(prev => ({ ...prev, [name]: value }));
         }
     };
@@ -301,6 +311,25 @@ const UpdateProduct = () => {
                                         <option value="active">Active</option>
                                         <option value="inactive">Inactive</option>
                                     </CFormSelect>
+
+                                      <div className="dropzone mt-4">
+                                        <label htmlFor="image">Upload Featured Image</label>
+                                        <div className="dropzone-box mt-2">
+                                            <input
+                                                type="file"
+                                                name="featuredimage"
+                                                id="fimage"
+                                                accept="image/*"
+                                                onChange={handleInputChange}
+                                                className="dropzone-input"
+                                            />
+                                            {product.featuredimage ? (
+                                                <img src={`${APP_URL}/uploads/${product.featuredimage}`} className="image-preview" alt="Preview" />
+                                            ) : (
+                                                <p>Drag & drop or click to upload</p>
+                                            )}
+                                        </div>
+                                    </div>
 
                                     <div className="form-section">
                                         <h5 className="section-title mt-4">FAQs</h5>

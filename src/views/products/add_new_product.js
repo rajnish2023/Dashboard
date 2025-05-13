@@ -65,12 +65,23 @@ const CreateProduct = () => {
                 return;
             }
 
+
             setProduct((prev) => ({
                 ...prev,
                 images: [...prev.images, ...fileArray],
                 preview: [...prev.preview, ...fileArray.map(file => URL.createObjectURL(file))]
             }));
-        } else {
+        }
+        else if(name ==='featuredimage') {
+            const file = files[0];
+            setProduct((prev) => ({
+                ...prev,
+                featuredimage: file,
+                featuredimagepreview: file ? URL.createObjectURL(file) : prev.featuredimagepreview,
+            }));
+        }
+        
+        else {
             setProduct((prev) => ({ ...prev, [name]: value }));
         }
     };
@@ -347,6 +358,25 @@ const CreateProduct = () => {
                                         <option value="active">Active</option>
                                         <option value="inactive">Inactive</option>
                                     </CFormSelect>
+
+                                    <div className="dropzone mt-4">
+                                        <label htmlFor="image">Upload Featured Image</label>
+                                        <div className="dropzone-box mt-2">
+                                            <input
+                                                type="file"
+                                                name="featuredimage"
+                                                id="fimage"
+                                                accept="image/*"
+                                                onChange={handleInputChange}
+                                                className="dropzone-input"
+                                            />
+                                            {product.featuredimagepreview ? (
+                                                <img src={product.featuredimagepreview} alt="Preview" className="image-preview" />
+                                            ) : (
+                                                <p>Drag & drop or click to upload</p>
+                                            )}
+                                        </div>
+                                    </div>
 
                                     <h5 className="section-title mt-4">FAQs</h5>
                                     {product.faqs.map((faq, idx) => (
