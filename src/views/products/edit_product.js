@@ -21,6 +21,7 @@ const UpdateProduct = () => {
         status: 'active', images: [], preview: [], existingImages: [],
         metaTitle: '', metaDescription: '', metaKeywords: '',
         faqs: [{ title: '', description: '' }],
+        specifications: [{ label: '', value: '' }],
     });
 
     const [categories, setCategories] = useState([]);
@@ -82,14 +83,14 @@ const UpdateProduct = () => {
             }));
         }
 
-        else if(name ==='featuredimage') {
+        else if (name === 'featuredimage') {
             const file = files[0];
             setProduct((prev) => ({
                 ...prev,
                 featuredimage: file,
             }));
         }
-        
+
         else {
             setProduct(prev => ({ ...prev, [name]: value }));
         }
@@ -122,6 +123,25 @@ const UpdateProduct = () => {
     };
 
 
+    const handleSpecChange = (index, field, value) => {
+        const updatedSpecs = [...product.specifications];
+        updatedSpecs[index][field] = value;
+        setProduct(prev => ({ ...prev, specifications: updatedSpecs }));
+      };
+      
+      const addSpec = () => {
+        setProduct(prev => ({
+          ...prev,
+          specifications: [...prev.specifications, { label: '', value: '' }]
+        }));
+      };
+      
+      const removeSpec = (index) => {
+        const updatedSpecs = [...product.specifications];
+        updatedSpecs.splice(index, 1);
+        setProduct(prev => ({ ...prev, specifications: updatedSpecs }));
+      };
+      
 
 
     const validateForm = () => {
@@ -147,14 +167,16 @@ const UpdateProduct = () => {
         const formData = new FormData();
         Object.entries(product).forEach(([key, value]) => {
             if (['preview', 'existingImages'].includes(key)) return;
-            if (key === 'faqs') {
-                formData.append('faqs', JSON.stringify(value));
+          
+            if (key === 'faqs' || key === 'specifications') {
+              formData.append(key, JSON.stringify(value));
             } else if (Array.isArray(value)) {
-                value.forEach(val => formData.append(key, val));
+              value.forEach(val => formData.append(key, val));
             } else {
-                formData.append(key, value);
+              formData.append(key, value);
             }
-        });
+          });
+          
 
         product.existingImages
             .filter(img => !removedImages.includes(img))
@@ -312,7 +334,7 @@ const UpdateProduct = () => {
                                         <option value="inactive">Inactive</option>
                                     </CFormSelect>
 
-                                      <div className="dropzone mt-4">
+                                    <div className="dropzone mt-4">
                                         <label htmlFor="image">Upload Featured Image</label>
                                         <div className="dropzone-box mt-2">
                                             <input
@@ -330,6 +352,45 @@ const UpdateProduct = () => {
                                             )}
                                         </div>
                                     </div>
+
+                                    <div className="form-section">
+                                        <h5 className="section-title mt-4">Specifications</h5>
+                                        {product.specifications.map((spec, idx) => (
+                                            <div key={idx} className="mb-3">
+                                                <CFormLabel>Label</CFormLabel>
+                                                <CFormInput
+                                                    value={spec.label}
+                                                    onChange={(e) =>
+                                                        handleSpecChange(idx, 'label', e.target.value)
+                                                    }
+                                                    placeholder="e.g., Color"
+                                                    className="mb-2"
+                                                />
+                                                <CFormLabel>Value</CFormLabel>
+                                                <CFormInput
+                                                    value={spec.value}
+                                                    onChange={(e) =>
+                                                        handleSpecChange(idx, 'value', e.target.value)
+                                                    }
+                                                    placeholder="e.g., High Quality Black Granite"
+                                                />
+                                                <div className="text-end">
+                                                    <CButton
+                                                        color="danger"
+                                                        size="sm"
+                                                        variant="outline"
+                                                        className="mt-2"
+                                                        onClick={() => removeSpec(idx)}
+                                                        disabled={product.specifications.length === 1}
+                                                    >
+                                                        Remove
+                                                    </CButton>
+                                                </div>
+                                            </div>
+                                        ))}
+                                        <CButton color="info" onClick={addSpec} className="mt-2" variant="outline">+ Add Specification</CButton>
+                                    </div>
+
 
                                     <div className="form-section">
                                         <h5 className="section-title mt-4">FAQs</h5>
@@ -354,6 +415,7 @@ const UpdateProduct = () => {
                                                         color="danger"
                                                         size="sm"
                                                         className="mt-2"
+                                                        variant="outline"
                                                         onClick={() => removeFaq(idx)}
                                                         disabled={product.faqs.length === 1}
                                                     >
@@ -362,7 +424,7 @@ const UpdateProduct = () => {
                                                 </div>
                                             </div>
                                         ))}
-                                        <CButton color="success" onClick={addFaq} className="mt-2">+ Add FAQ</CButton>
+                                        <CButton color="warning" onClick={addFaq} className="mt-2" variant="outline">+ Add FAQ</CButton>
                                     </div>
 
                                 </div>

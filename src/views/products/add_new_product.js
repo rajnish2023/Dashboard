@@ -28,6 +28,7 @@ const CreateProduct = () => {
         metaDescription: '',
         metaKeywords: '',
         faqs: [{ title: '', description: '' }],
+        specifications: [{ label: '', value: '' }],
     });
 
     const [categories, setCategories] = useState([]);
@@ -72,7 +73,7 @@ const CreateProduct = () => {
                 preview: [...prev.preview, ...fileArray.map(file => URL.createObjectURL(file))]
             }));
         }
-        else if(name ==='featuredimage') {
+        else if (name === 'featuredimage') {
             const file = files[0];
             setProduct((prev) => ({
                 ...prev,
@@ -80,7 +81,7 @@ const CreateProduct = () => {
                 featuredimagepreview: file ? URL.createObjectURL(file) : prev.featuredimagepreview,
             }));
         }
-        
+
         else {
             setProduct((prev) => ({ ...prev, [name]: value }));
         }
@@ -134,6 +135,25 @@ const CreateProduct = () => {
         setProduct((prev) => ({ ...prev, faqs: updatedFaqs }));
     };
 
+    const handleSpecChange = (index, field, value) => {
+        const updatedSpecs = [...product.specifications];
+        updatedSpecs[index][field] = value;
+        setProduct((prev) => ({ ...prev, specifications: updatedSpecs }));
+    };
+
+    const addSpec = () => {
+        setProduct((prev) => ({
+            ...prev,
+            specifications: [...prev.specifications, { label: '', value: '' }],
+        }));
+    };
+
+    const removeSpec = (index) => {
+        const updatedSpecs = [...product.specifications];
+        updatedSpecs.splice(index, 1);
+        setProduct((prev) => ({ ...prev, specifications: updatedSpecs }));
+    };
+
     const validateForm = () => {
         const validationErrors = {};
         if (!product.title) validationErrors.title = 'Product title is required';
@@ -159,8 +179,8 @@ const CreateProduct = () => {
         const formData = new FormData();
         Object.entries(product).forEach(([key, value]) => {
             if (key === 'preview') return;
-            if (key === 'faqs') {
-                formData.append('faqs', JSON.stringify(value));
+            if (key === 'faqs' || key === 'specifications') {
+                formData.append(key, JSON.stringify(value));
             } else if (Array.isArray(value)) {
                 value.forEach(val => formData.append(key, val));
             } else {
@@ -378,6 +398,41 @@ const CreateProduct = () => {
                                         </div>
                                     </div>
 
+                                    <h5 className="section-title mt-4">Product Specifications</h5>
+                                    {product.specifications.map((spec, idx) => (
+                                        <div className="specification-box mb-3" key={idx}>
+                                            <CFormLabel>Label</CFormLabel>
+                                            <CFormInput
+                                                type="text"
+                                                value={spec.label}
+                                                onChange={(e) => handleSpecChange(idx, 'label', e.target.value)}
+                                                placeholder="e.g., Color, Origin, Size"
+                                            />
+                                            <CFormLabel className="mt-2">Value</CFormLabel>
+                                            <CFormInput
+                                                type="text"
+                                                value={spec.value}
+                                                onChange={(e) => handleSpecChange(idx, 'value', e.target.value)}
+                                                placeholder="e.g., High Quality Black Granite"
+                                            />
+                                            {product.specifications.length > 1 && (
+                                                <CButton
+                                                    color="danger"
+                                                    size="sm"
+                                                    variant="outline"
+                                                    className="mt-2"
+                                                    onClick={() => removeSpec(idx)}
+                                                >
+                                                    Remove
+                                                </CButton>
+                                            )}
+                                        </div>
+                                    ))}
+                                    <CButton color="info" className="mt-2" variant="outline" onClick={addSpec}>
+                                        + Add Specification
+                                    </CButton>
+
+
                                     <h5 className="section-title mt-4">FAQs</h5>
                                     {product.faqs.map((faq, idx) => (
                                         <div className="faq-box mb-3" key={idx}>
@@ -407,7 +462,7 @@ const CreateProduct = () => {
                                             )}
                                         </div>
                                     ))}
-                                    <CButton color="info" className="mt-2" onClick={addFaq}>
+                                    <CButton color="warning" className="mt-2" variant="outline" onClick={addFaq}>
                                         + Add FAQ
                                     </CButton>
                                 </div>
