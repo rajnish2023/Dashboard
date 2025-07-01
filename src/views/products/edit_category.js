@@ -16,6 +16,7 @@ const ProductCategoryUpdate = () => {
     const [category, setCategory] = useState({
         title: '',
         slug: '',
+        shortdescription:'',
         description: '',
         status: 'active',
         image: null,
@@ -109,6 +110,7 @@ const ProductCategoryUpdate = () => {
         if (!category.title) validationErrors.title = 'Title is required';
         if (!category.slug) validationErrors.slug = 'Slug is required';
         if (!category.description) validationErrors.description = 'Description is required';
+        if (!category.shortdescription) validationErrors.shortdescription = 'Short Description required';
 
         setErrors(validationErrors);
         return Object.keys(validationErrors).length === 0;
@@ -225,6 +227,17 @@ const ProductCategoryUpdate = () => {
                                             )}
                                         </div>
                                     </div>
+
+                                <CFormLabel htmlFor="shortdescription" className="mt-3">Short Description</CFormLabel>
+                                        <CFormTextarea
+                                            id="shortdescription"
+                                            name="shortdescription"
+                                            value={category.shortdescription}
+                                            onChange={handleInputChange}
+                                            rows={4}
+                                            placeholder="Enter Short description"
+                                        />
+                                        {errors.shortdescription && <CFormText className="text-danger">{errors.shortdescription}</CFormText>}
 
                                     <CFormLabel htmlFor="description" className="mt-3">Description</CFormLabel>
                                     <Editor
