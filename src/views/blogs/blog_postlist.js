@@ -86,7 +86,7 @@ const BlogPostList = () => {
                 <CTableDataCell>{post.status}</CTableDataCell>
                 <CTableDataCell>
                 <CButton href={`/blog-post/update/${post._id}`} className="mx-2" color="primary" variant="outline">Edit</CButton>
-                <CButton href={`https://www.stonediscover.co.uk/blog/preview/${post.slug}`} className="mx-2" color="warning" variant="outline">Preview</CButton>
+                <CButton href={`https://www.stonediscover.co.uk/blog/preview/${post.slug}`} target='_blank' className="mx-2" color="warning" variant="outline">Preview</CButton>
                   {/* <CButton color="danger" onClick={() => handleDeletePost(post._id)}>Delete</CButton> */}
                 </CTableDataCell>
               </CTableRow>
