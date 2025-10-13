@@ -22,6 +22,7 @@ const UpdateProduct = () => {
         metaTitle: '', metaDescription: '', metaKeywords: '',
         faqs: [{ title: '', description: '' }],
         specifications: [{ label: '', value: '' }],
+        schema: ['']
     });
 
     const [categories, setCategories] = useState([]);
@@ -141,6 +142,22 @@ const UpdateProduct = () => {
         updatedSpecs.splice(index, 1);
         setProduct(prev => ({ ...prev, specifications: updatedSpecs }));
       };
+
+      const handleSchemaChange = (index, value) => {
+        const updatedSchema = [...product.schema];
+        updatedSchema[index] = value;
+        setProduct((prev) => ({ ...prev, schema: updatedSchema }));
+    };
+
+    const addSchema = () => {
+        setProduct((prev) => ({ ...prev, schema: [...prev.schema, ''] }));
+    };
+
+    const removeSchema = (index) => {
+        const updatedSchema = [...product.schema];
+        updatedSchema.splice(index, 1);
+        setProduct((prev) => ({ ...prev, schema: updatedSchema }));
+    };
       
 
 
@@ -168,7 +185,7 @@ const UpdateProduct = () => {
         Object.entries(product).forEach(([key, value]) => {
             if (['preview', 'existingImages'].includes(key)) return;
           
-            if (key === 'faqs' || key === 'specifications') {
+            if (key === 'faqs' || key === 'specifications' || key === 'schema') {
               formData.append(key, JSON.stringify(value));
             } else if (Array.isArray(value)) {
               value.forEach(val => formData.append(key, val));
@@ -426,8 +443,34 @@ const UpdateProduct = () => {
                                         ))}
                                         <CButton color="warning" onClick={addFaq} className="mt-2" variant="outline">+ Add FAQ</CButton>
                                     </div>
+                                    <h5 className="section-title mt-4">Product Schema</h5>
+                                    {product.schema.map((schemaText, idx) => (
+                                        <div className="schema-box mb-3" key={idx}>
+                                            <CFormLabel>Schema</CFormLabel>
+                                            <CFormTextarea
+                                                rows={3}
+                                                value={schemaText}
+                                                onChange={(e) => handleSchemaChange(idx, e.target.value)}
+                                                placeholder="Enter product schema (JSON-LD or custom text)"
+                                            />
+                                            {product.schema.length > 1 && (
+                                                <CButton
+                                                    color="danger"
+                                                    size="sm"
+                                                    variant="outline"
+                                                    className="mt-2"
+                                                    onClick={() => removeSchema(idx)}
+                                                >
+                                                    Remove
+                                                </CButton>
+                                            )}
+                                        </div>
+                                    ))}
+                                    <CButton color="success" className="mt-2" variant="outline" onClick={addSchema}>
+                                        + Add More
+                                    </CButton>
 
-                                </div>
+                                    </div>
                             </div>
 
                             <div className="form-actions mt-4">

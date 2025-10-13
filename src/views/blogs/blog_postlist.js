@@ -72,8 +72,7 @@ const BlogPostList = () => {
             <CTableRow>
               <CTableHeaderCell scope="col">#</CTableHeaderCell>
               <CTableHeaderCell scope="col">Title</CTableHeaderCell>
-              <CTableHeaderCell scope="col">Slug</CTableHeaderCell>
-              <CTableHeaderCell scope="col">Category</CTableHeaderCell>
+               
               <CTableHeaderCell scope="col">Status</CTableHeaderCell>
               <CTableHeaderCell scope="col">Actions</CTableHeaderCell>
             </CTableRow>
@@ -83,12 +82,11 @@ const BlogPostList = () => {
               <CTableRow key={post._id}>
                 <CTableDataCell>{index + 1}</CTableDataCell>
                 <CTableDataCell>{post.title}</CTableDataCell>
-                <CTableDataCell>{post.slug}</CTableDataCell>
-                <CTableDataCell>{post.category.title}</CTableDataCell>
+                
                 <CTableDataCell>{post.status}</CTableDataCell>
                 <CTableDataCell>
                 <CButton href={`/blog-post/update/${post._id}`} className="mx-2" color="primary" variant="outline">Edit</CButton>
-                {/* <CButton href={`https://www.crmforceplus.com/blog/preview/${post.slug}`} className="mx-2" color="warning" variant="outline">Preview</CButton> */}
+                <CButton href={`https://www.stonediscover.co.uk/blog/preview/${post.slug}`} className="mx-2" color="warning" variant="outline">Preview</CButton>
                   {/* <CButton color="danger" onClick={() => handleDeletePost(post._id)}>Delete</CButton> */}
                 </CTableDataCell>
               </CTableRow>
