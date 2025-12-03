@@ -241,7 +241,7 @@ const ProductCategoryUpdate = () => {
 
                                     <CFormLabel htmlFor="description" className="mt-3">Description</CFormLabel>
                                     <Editor
-                                        apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
+                                        apiKey="swwi0ejh09qkjnay90r9f3n6dfuu54hxtzn3k3a27qrbb1d4"
                                         value={category.description}
                                         onEditorChange={handleEditorChange}
                                         init={{
