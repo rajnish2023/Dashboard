@@ -36,7 +36,7 @@ export const BlogPosts = (token) => {
 
 
  
-export const deleteBlogPost = (id) => API.delete(`/blog/deleteblog/${id}`)
+export const deleteBlogPost = (id) => API.delete(`/blog/deleteblogpostbyId/${id}`)
 
 
 //update blog post with auth token ,updated blog post and id

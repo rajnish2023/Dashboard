@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { CCol, CRow, CButton, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow,CInputGroup,CFormInput,CSpinner   } from '@coreui/react';
+import { CCol, CRow, CButton, CTable, CTableBody, CTableDataCell, CTableHead, CTableHeaderCell, CTableRow,CInputGroup,CFormInput,CSpinner,CModal, CModalHeader, CModalBody, 
+  CModalFooter   } from '@coreui/react';
 import { BlogPosts, deleteBlogPost } from '../../api/api';  
 
 const BlogPostList = () => {
@@ -8,6 +9,8 @@ const BlogPostList = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(false);
   const token = localStorage.getItem('token');  
+   const [showConfirmModal, setShowConfirmModal] = useState(false);
+   const [postToDelete, setPostToDelete] = useState(null);
 
   const loadBlogPosts = async () => {
     try {
@@ -32,14 +35,31 @@ const BlogPostList = () => {
     setSearchTerm(e.target.value);
   };
 
-  const handleDeletePost = async (postId) => {
+   
+  const openDeleteModal = (postId) => {
+    setPostToDelete(postId);
+    setShowConfirmModal(true);
+  };
+
+  
+  const confirmDelete = async () => {
     try {
-      await deleteBlogPost(postId);
-      loadBlogPosts(); // Reload the blog posts list
+      await deleteBlogPost(postToDelete);
+      setShowConfirmModal(false);
+      loadBlogPosts();
     } catch (error) {
       console.error('Error deleting post:', error);
     }
   };
+
+  // const handleDeletePost = async (postId) => {
+  //   try {
+  //     await deleteBlogPost(postId);
+  //     loadBlogPosts();
+  //   } catch (error) {
+  //     console.error('Error deleting post:', error);
+  //   }
+  // };
 
   const filteredBlogPosts = blogPosts.filter((post) =>
     post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -56,6 +76,21 @@ const BlogPostList = () => {
             </div>
             </div>
         )}
+
+        <CModal visible={showConfirmModal} onClose={() => setShowConfirmModal(false)}>
+                <CModalHeader closeButton>Confirm Delete</CModalHeader>
+                <CModalBody>
+                  Are you sure you want to delete this blog post?
+                </CModalBody>
+                <CModalFooter>
+                  <CButton color="secondary" onClick={() => setShowConfirmModal(false)}>
+                    Cancel
+                  </CButton>
+                  <CButton color="danger" onClick={confirmDelete}>
+                    Delete
+                  </CButton>
+                </CModalFooter>
+              </CModal>
         <CRow>
       <CCol xs={6} className="d-flex justify-content-start">
         <CButton color="primary"><Link to="/blog-post/create" style={{textDecoration:"none",color:"#fff"}}>Create Blog Post</Link></CButton>
@@ -87,7 +122,7 @@ const BlogPostList = () => {
                 <CTableDataCell>
                 <CButton href={`/blog-post/update/${post._id}`} className="mx-2" color="primary" variant="outline">Edit</CButton>
                 <CButton href={`https://www.stonediscover.co.uk/blog/preview/${post.slug}`} target='_blank' className="mx-2" color="warning" variant="outline">Preview</CButton>
-                  {/* <CButton color="danger" onClick={() => handleDeletePost(post._id)}>Delete</CButton> */}
+                  <CButton color="danger" onClick={() => openDeleteModal(post._id)}>Delete</CButton>
                 </CTableDataCell>
               </CTableRow>
             ))}
