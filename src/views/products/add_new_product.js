@@ -339,7 +339,7 @@ const CreateProduct = () => {
 
                                     <CFormLabel htmlFor="description" className="mt-3">Description</CFormLabel>
                                     <Editor
-                                        apiKey="swwi0ejh09qkjnay90r9f3n6dfuu54hxtzn3k3a27qrbb1d4"
+                                        apiKey="hfrpg2r5hqfsckvfsdo0vffkmweh9cscdqbtdqtv8wvdhud1"
                                         value={product.description}
                                         onEditorChange={handleEditorChange}
                                         init={{
