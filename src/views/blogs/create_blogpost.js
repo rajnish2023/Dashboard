@@ -313,7 +313,7 @@ const CreateBlogPost = () => {
               {/* Content Field with TinyMCE Editor */}
               <CFormLabel htmlFor="content" className="form-label">Content</CFormLabel>
               <Editor
-                apiKey="hfrpg2r5hqfsckvfsdo0vffkmweh9cscdqbtdqtv8wvdhud1"
+                apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
                 value={newPost.content}
                 onEditorChange={handleEditorChange}
                 init={{
