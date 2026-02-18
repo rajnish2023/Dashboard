@@ -17,6 +17,7 @@ const ProductCategoryUpdate = () => {
         title: '',
         slug: '',
         shortdescription:'',
+        extDescription: '',
         description: '',
         status: 'active',
         image: null,
@@ -111,6 +112,7 @@ const ProductCategoryUpdate = () => {
         if (!category.slug) validationErrors.slug = 'Slug is required';
         if (!category.description) validationErrors.description = 'Description is required';
         if (!category.shortdescription) validationErrors.shortdescription = 'Short Description required';
+        if (!category.extDescription) validationErrors.extDescription = 'Extra Short Description required';
 
         setErrors(validationErrors);
         return Object.keys(validationErrors).length === 0;
@@ -119,6 +121,10 @@ const ProductCategoryUpdate = () => {
     const handleEditorChange = (content) => {
         setCategory((prev) => ({ ...prev, description: content }));
     };
+
+    const handleExtDescriptionChange = (content) => {
+     setCategory(prev => ({ ...prev, extDescription: content }));
+};
 
     const handleSubmit = async () => {
         if (!validateForm()) return;
@@ -153,6 +159,7 @@ const ProductCategoryUpdate = () => {
                 const data = await fetchProductCategoryById(id);
                 setCategory({
                     ...data.data,
+                    extDescription: data.data.extdesc || '',
                     preview: data.data.image ? `${APP_URL}/uploads/${data.data.image}` : null,
                     previewcateicon: data.data.categoryicon? `${APP_URL}/uploads/${data.data.categoryicon}` : null,
                     categoryfeaturedpreview: data.data.featuredimage? `${APP_URL}/uploads/${data.data.featuredimage}` : null,
@@ -239,6 +246,21 @@ const ProductCategoryUpdate = () => {
                                         />
                                         {errors.shortdescription && <CFormText className="text-danger">{errors.shortdescription}</CFormText>}
 
+                                    <CFormLabel className="mt-3">Extra Short Description</CFormLabel>
+                                        <Editor
+                                        apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
+                                        value={category.extDescription}
+                                        onEditorChange={handleExtDescriptionChange}
+                                        init={{
+                                            height: 400,
+                                            menubar: true,
+                                            plugins: ['image', 'link', 'code', 'lists', 'table', 'fullscreen'],
+                                            toolbar: 'undo redo | bold italic | alignleft aligncenter alignright | image | link | code | fullscreen | numlist bullist',
+                                            content_style: 'h1,h2,h3,h4,h5,h6 { color: #000; }',
+                                        }}
+                                        />
+                                        {errors.extdescription && <CFormText className="text-danger">{errors.extdescription}</CFormText>}
+                                    
                                     <CFormLabel htmlFor="description" className="mt-3">Description</CFormLabel>
                                     <Editor
                                         apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
