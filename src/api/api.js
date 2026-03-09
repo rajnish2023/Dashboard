@@ -174,6 +174,24 @@ export const updateProduct = async (token, id, updatedProduct) => {
   }
 };
 
+//method to transfer blog post author to another user with auth token and formdata
+
+export const transferBlogAuthor = async (postId, newAuthorId,token) => {
+  try {
+    const response = await API.patch(`/blog/transferblogpostauthor/${postId}`, { newAuthorId }, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    return response;
+  } catch (error) {
+    console.error('Error transferring blog post author:', error);
+    throw error;
+  };
+};
+
+
+
 
 
 
