@@ -5,6 +5,9 @@ const API = axios.create({ baseURL: 'https://stonediscoveruk-apibackend.onrender
 export const fetchGalleries = () => API.get('/getgalleries');
 //Create a gallery
 export const createGallery = (newGallery) => API.post('/creategalleries', newGallery);
+
+// delete a gallery
+export const deleteImage = (galleryId, imageIndex) => API.delete(`/deletegalleryproduct/${galleryId}/images/${imageIndex}`);
  
 //create blog category
 export const createCategory = (newCategory) => API.post('/createcategory',newCategory);
@@ -197,6 +200,7 @@ export const fetchProductGalleries = () => API.get('/productgallery/getproductga
 export const createProductGallery = (newGallery) => API.post('/productgallery/createprodyctgalleries', newGallery);
 
 export const deleteProductImage = (galleryId, imageIndex) => API.delete(`/productgallery/deletegalleryproduct/${galleryId}/images/${imageIndex}`);
+
 
 
 
