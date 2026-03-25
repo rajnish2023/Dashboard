@@ -189,9 +189,9 @@ const BlogPostList = () => {
             <CTableRow>
               <CTableHeaderCell scope="col">#</CTableHeaderCell>
               <CTableHeaderCell scope="col">Title</CTableHeaderCell>
-               {isAdmin && (
+               
                   <CTableHeaderCell>Blog Post By</CTableHeaderCell>
-                )}
+                
               <CTableHeaderCell scope="col">Status</CTableHeaderCell>
               <CTableHeaderCell scope="col">Actions</CTableHeaderCell>
             </CTableRow>
@@ -201,21 +201,21 @@ const BlogPostList = () => {
               <CTableRow key={post._id}>
                 <CTableDataCell>{index + 1}</CTableDataCell>
                 <CTableDataCell>{post.title}</CTableDataCell>
-                {isAdmin && (
+                
                       <CTableDataCell>
                         {post?.author?.name || "Admin"}
                       </CTableDataCell>
-                    )}
+                   
                 <CTableDataCell>{post.status}</CTableDataCell>
                 <CTableDataCell>
                 <CButton href={`/blog-post/update/${post._id}`} className="mx-2" color="primary" variant="outline">Edit</CButton>
                 <CButton href={`https://www.stonediscover.co.uk/blog/preview/${post.slug}`} target='_blank' className="mx-2" color="warning" variant="outline">Preview</CButton>
                   <CButton color="danger" onClick={() => openDeleteModal(post._id)}>Delete</CButton>
-                  {isAdmin && (
+                 
                     <CButton color="info" className="mx-2" onClick={() => openTransferModal(post._id)}>
                       Transfer Author
                     </CButton>
-                  )}
+                  
                 </CTableDataCell>
               </CTableRow>
             ))}
