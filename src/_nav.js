@@ -9,6 +9,7 @@ import {
   cilCloudUpload,
   cilBasket,
   cilCart,
+  cilSatelite 
 } from '@coreui/icons'
 import { CNavGroup, CNavItem, CNavTitle } from '@coreui/react'
 
@@ -28,6 +29,13 @@ const _nav = [
     name: 'Uploaded Files',
     to: '/all-gallery',
     icon: <CIcon icon={cilCloudUpload} customClassName="nav-icon" />,
+  },
+
+  {
+    component: CNavItem,
+    name: 'Product Gallery',
+    to: '/product-gallery',
+    icon: <CIcon icon={cilSatelite } customClassName="nav-icon" />,
   },
 
   {

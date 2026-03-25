@@ -190,7 +190,13 @@ export const transferBlogAuthor = async (postId, newAuthorId,token) => {
   };
 };
 
+// product gallery section routhe method
 
+export const fetchProductGalleries = () => API.get('/productgallery/getproductgalleries');
+
+export const createProductGallery = (newGallery) => API.post('/productgallery/createprodyctgalleries', newGallery);
+
+export const deleteProductImage = (galleryId, imageIndex) => API.delete(`/productgallery/deletegalleryproduct/${galleryId}/images/${imageIndex}`);
 
 
 

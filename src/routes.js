@@ -4,6 +4,7 @@ const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 
 //gallery
 const Gallery = React.lazy(() => import('./views/gallery/all_gallery'))
+const ProductGallery = React.lazy(() => import('./views/gallery/product_gallery'))
 
 //blog
 const BlogPostList = React.lazy(() => import('./views/blogs/blog_postlist'))
@@ -33,10 +34,12 @@ const ProductEdit = React.lazy(() => import('./views/products/edit_product'))
 
 
 import PrivateRoute from './PrivateRoute';
+import { element } from 'prop-types'
 
 const routes = [
   { path: '/dashboard', name: 'Dashboard', element: <PrivateRoute element={Dashboard} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
   { path: '/all-gallery', name: 'Gallery', element: <PrivateRoute element={Gallery} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
+  { path: 'product-gallery', name:'Product Gallery',element:<PrivateRoute element={ProductGallery} allowedRoles={['superAdmin','seo-expert','content-writer']} />},
   { path: '/all-blogs', name: 'Blog Posts', element: <PrivateRoute element={BlogPostList} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
   { path: '/blog-post/create', name: 'Create Blog Post', element: <PrivateRoute element={BlogPostCreate} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
   { path: '/blog-post/update/:id', name: 'Edit Blog Post', element: <PrivateRoute element={BlogPostEdit} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
