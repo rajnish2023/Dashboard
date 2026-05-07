@@ -6,7 +6,7 @@ import {
   CModalTitle, CModalBody, CModalFooter, CFormSwitch
 } from '@coreui/react';
 import {
-  fetchProducts, deleteProduct, updateProductStatus
+  fetchProducts, deleteProduct, updateProductStatus,updateProductNoIndex
 } from '../../api/api';
 
 import './productstyle.css';
@@ -73,6 +73,23 @@ const ProductManagement = () => {
     }
   };
 
+  const handleToggleNoIndex = async (product) => {
+  const updatedValue = !product.noIndex;
+  try {
+    await updateProductNoIndex(product._id, updatedValue);
+
+    setProducts(prev =>
+      prev.map(prod =>
+        prod._id === product._id
+          ? { ...prod, noIndex: updatedValue }
+          : prod
+      )
+    );
+  } catch (error) {
+    console.error('Failed to update noindex:', error);
+  }
+};
+
   const filteredProducts = products.filter((product) =>
     (product.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
     (product.sku ?? '').toLowerCase().includes(searchTerm.toLowerCase())
@@ -112,6 +129,7 @@ const ProductManagement = () => {
             <CTableHeaderCell>SKU</CTableHeaderCell>
             <CTableHeaderCell>Category</CTableHeaderCell>
             <CTableHeaderCell>Status</CTableHeaderCell>
+            <CTableHeaderCell>No Index</CTableHeaderCell>
             <CTableHeaderCell>Action</CTableHeaderCell>
           </CTableRow>
         </CTableHead>
@@ -129,6 +147,14 @@ const ProductManagement = () => {
                   onChange={() => handleToggleStatus(prod)}
                   color="primary"
                 />
+              </CTableDataCell>
+              <CTableDataCell>
+              <CFormSwitch
+                id={`noindex-switch-${prod._id}`}
+                checked={prod.noIndex === true}
+                onChange={() => handleToggleNoIndex(prod)}
+                color="warning"
+              />
               </CTableDataCell>
               <CTableDataCell>
                 <CButton href={`/update-product/${prod._id}`} className="mx-2" color="primary" variant="outline">Edit</CButton>

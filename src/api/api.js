@@ -159,6 +159,9 @@ export const createProduct = async (token, newProduct) => {
 };
 export const fetchProductByCategory = (categoryId) => API.get(`/product/getproductbycategory/${categoryId}`);
 
+//Product Noindex method
+export const updateProductNoIndex = (id, noIndex) => API.put(`/product/productnoindex/${id}`, {noIndex});
+
 
 //method to update product with auth token and formdata 
 
@@ -200,6 +203,50 @@ export const fetchProductGalleries = () => API.get('/productgallery/getproductga
 export const createProductGallery = (newGallery) => API.post('/productgallery/createprodyctgalleries', newGallery);
 
 export const deleteProductImage = (galleryId, imageIndex) => API.delete(`/productgallery/deletegalleryproduct/${galleryId}/images/${imageIndex}`);
+
+
+// locationPage Api method
+
+export const fetchLocations = () => API.get('/locations/getlocations');
+
+export const createLocationPage = async (token, formData) => {
+  try {
+    const response = await API.post('/locations/create', formData, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+
+    return response;
+  } catch (error) {
+    console.error('Error creating location:', error);
+    throw error;
+  }
+};
+
+export const getSingleLocation = async (token, id) => {
+  return API.get(`/locations/edit/${id}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+};
+
+export const editLocationPage = async (token, id, formData) => {
+  return API.put(`/locations/update/${id}`, formData, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'multipart/form-data',
+    },
+  });
+};
+
+export const statusLocationPage = (pageId,status) => API.patch(`/locations/status/${pageId}`,status);
+
+export const deleteLocationPage = (pageId) => API.delete(`/locations/delete/${pageId}`);
+
+
+
+
 
 
 

@@ -31,6 +31,11 @@ const ProductList = React.lazy(() => import('./views/products/all_products'))
 const ProductCreate = React.lazy(() => import('./views/products/add_new_product'))
 const ProductEdit = React.lazy(() => import('./views/products/edit_product'))
 
+//Location
+const LocationList = React.lazy(() => import('./views/locations/all_locations'))
+const LocationCreate = React.lazy(() => import('./views/locations/add_new_location'))
+const LocationEdit = React.lazy(() => import('./views/locations/edit_location'))
+
 
 
 import PrivateRoute from './PrivateRoute';
@@ -55,6 +60,9 @@ const routes = [
   { path: '/products', name: 'Products', element: <PrivateRoute element={ProductList} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
   { path: '/create-product', name: 'Create Product', element: <PrivateRoute element={ProductCreate} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
   { path: '/update-product/:id', name: 'Edit Product', element: <PrivateRoute element={ProductEdit} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
+  { path: '/locations', name: 'Locations', element: <PrivateRoute element={LocationList} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
+  { path: '/create-location', name: 'Create Location', element: <PrivateRoute element={LocationCreate} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
+  { path: '/update-location/:id', name: 'Edit Location', element: <PrivateRoute element={LocationEdit} allowedRoles={['superAdmin','seo-expert','content-writer']} /> },
 ]
 
 export default routes

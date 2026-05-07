@@ -118,6 +118,25 @@ const _nav = [
       
     ],
   },
+    {
+    component: CNavGroup,
+    name: 'Locations',
+    to: '/locations',
+    icon: <CIcon icon={cilList} customClassName="nav-icon" />,
+    items: [
+      {
+        component: CNavItem,
+        name: 'All Locations',
+        to: '/locations',
+      },
+      {
+        component: CNavItem,
+        name: 'Create New',
+        to: '/create-location',
+      },
+       
+    ],
+  },
 
 
 
