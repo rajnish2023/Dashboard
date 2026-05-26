@@ -26,6 +26,10 @@ const ProductCategoryUpdate = () => {
         previewcateicon: null,
         categoryfeaturedpreview: null,
         preview: null,
+        aboutusimage: null,
+        ctaimage: null,
+        aboutuspreview: null,
+        ctapreview: null,
         metaTitle: '',
         metaDescription: '',
         metaKeywords: '',
@@ -67,6 +71,28 @@ const ProductCategoryUpdate = () => {
                 featuredimage: file,
                 categoryfeaturedpreview: file ? URL.createObjectURL(file) : prev.categoryfeaturedpreview,
             }));
+        }
+
+        else if (name === 'aboutusimage') {
+        const file = files[0];
+        setCategory((prev) => ({
+        ...prev,
+        aboutusimage: file,
+        aboutuspreview: file
+            ? URL.createObjectURL(file)
+            : prev.aboutuspreview,
+        }));
+        }
+
+        else if (name === 'ctaimage') {
+        const file = files[0];
+        setCategory((prev) => ({
+        ...prev,
+        ctaimage: file,
+        ctapreview: file
+            ? URL.createObjectURL(file)
+            : prev.ctapreview,
+        }));
         }
         
         else {
@@ -163,6 +189,8 @@ const ProductCategoryUpdate = () => {
                     preview: data.data.image ? `${APP_URL}/uploads/${data.data.image}` : null,
                     previewcateicon: data.data.categoryicon? `${APP_URL}/uploads/${data.data.categoryicon}` : null,
                     categoryfeaturedpreview: data.data.featuredimage? `${APP_URL}/uploads/${data.data.featuredimage}` : null,
+                    aboutuspreview: data.data.aboutusimage ? `${APP_URL}/uploads/${data.data.aboutusimage}` : null,
+                    ctapreview: data.data.ctaimage ? `${APP_URL}/uploads/${data.data.ctaimage}` : null,
 
                 });
             } catch (error) {
@@ -259,7 +287,7 @@ const ProductCategoryUpdate = () => {
                                             content_style: 'h1,h2,h3,h4,h5,h6 { color: #000; }',
                                         }}
                                         />
-                                        {errors.extdescription && <CFormText className="text-danger">{errors.extdescription}</CFormText>}
+                                        {errors.extDescription && <CFormText className="text-danger">{errors.extDescription}</CFormText>}
                                     
                                     <CFormLabel htmlFor="description" className="mt-3">Description</CFormLabel>
                                     <Editor
@@ -356,6 +384,54 @@ const ProductCategoryUpdate = () => {
                       )}
                     </div>
                   </div>
+                    <div className="dropzone mt-4">
+                    <label htmlFor="aboutusimage">Upload About Us Image</label>
+
+                    <div className="dropzone-box mt-2">
+                    <input
+                    type="file"
+                    name="aboutusimage"
+                    id="aboutusimage"
+                    accept="image/*"
+                    onChange={handleInputChange}
+                    className="dropzone-input"
+                    />
+
+                    {category.aboutuspreview ? (
+                    <img
+                    src={category.aboutuspreview}
+                    alt="Preview"
+                    className="image-preview"
+                    />
+                    ) : (
+                    <p>Drag & drop or click to upload</p>
+                    )}
+                    </div>
+                    </div>
+                    <div className="dropzone mt-4">
+                    <label htmlFor="ctaimage">Upload CTA Image</label>
+
+                    <div className="dropzone-box mt-2">
+                    <input
+                    type="file"
+                    name="ctaimage"
+                    id="ctaimage"
+                    accept="image/*"
+                    onChange={handleInputChange}
+                    className="dropzone-input"
+                    />
+
+                    {category.ctapreview ? (
+                    <img
+                    src={category.ctapreview}
+                    alt="Preview"
+                    className="image-preview"
+                    />
+                    ) : (
+                    <p>Drag & drop or click to upload</p>
+                    )}
+                    </div>
+                    </div>
 
                                     <div className="form-section">
                                         <h5 className="section-title mt-4">FAQs</h5>

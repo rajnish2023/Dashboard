@@ -28,6 +28,10 @@ const ProductCategory = () => {
     metaDescription: '',
     metaKeywords: '',
     faqs: [{ title: '', description: '' }],
+    aboutusimage: null,
+    ctaimage: null,
+    aboutuspreview: null,
+    ctapreview: null,
   });
 
   const [errors, setErrors] = useState({});
@@ -68,6 +72,23 @@ const ProductCategory = () => {
         categoryfeaturedpreview: file ? URL.createObjectURL(file) : prev.categoryfeaturedpreview,
       }));
     }
+    else if (name === 'aboutusimage') {
+  const file = files[0];
+  setCategory((prev) => ({
+    ...prev,
+    aboutusimage: file,
+    aboutuspreview: file ? URL.createObjectURL(file) : prev.aboutuspreview,
+  }));
+}
+
+else if (name === 'ctaimage') {
+  const file = files[0];
+  setCategory((prev) => ({
+    ...prev,
+    ctaimage: file,
+    ctapreview: file ? URL.createObjectURL(file) : prev.ctapreview,
+  }));
+}
     
     else {
       setCategory((prev) => ({ ...prev, [name]: value }));
@@ -288,7 +309,57 @@ const ProductCategory = () => {
                       )}
                     </div>
                   </div>
-                   
+
+                  <div className="dropzone mt-4">
+                  <label htmlFor="aboutusimage">Upload About Us Image</label>
+
+                  <div className="dropzone-box mt-2">
+                  <input
+                  type="file"
+                  name="aboutusimage"
+                  id="aboutusimage"
+                  accept="image/*"
+                  onChange={handleInputChange}
+                  className="dropzone-input"
+                  />
+
+                  {category.aboutuspreview ? (
+                  <img
+                    src={category.aboutuspreview}
+                    alt="Preview"
+                    className="image-preview"
+                  />
+                  ) : (
+                  <p>Drag & drop or click to upload</p>
+                  )}
+                  </div>
+                  </div>
+
+                  <div className="dropzone mt-4">
+                  <label htmlFor="ctaimage">Upload CTA Image</label>
+
+                  <div className="dropzone-box mt-2">
+                  <input
+                  type="file"
+                  name="ctaimage"
+                  id="ctaimage"
+                  accept="image/*"
+                  onChange={handleInputChange}
+                  className="dropzone-input"
+                  />
+
+                  {category.ctapreview ? (
+                  <img
+                  src={category.ctapreview}
+                  alt="Preview"
+                  className="image-preview"
+                  />
+                  ) : (
+                  <p>Drag & drop or click to upload</p>
+                  )}
+                  </div>
+                  </div>
+                              
                    
                   <CFormLabel htmlFor="status" className="mt-3">Status</CFormLabel>
                   <CFormSelect
