@@ -244,6 +244,14 @@ export const statusLocationPage = (pageId,status) => API.patch(`/locations/statu
 
 export const deleteLocationPage = (pageId) => API.delete(`/locations/delete/${pageId}`);
 
+//Brass Memorial Urns
+
+export const fetchBrassMemorialUrnsGalleries = () => API.get('/productbrassgalleries/getproductbrassgalleries');
+
+export const createBrassMemorialUrnsGallery = (newGallery) => API.post('/productbrassgalleries/createproductbrassgalleries', newGallery);
+
+export const deleteBrassMemorialUrnsImage = (galleryId, imageIndex) => API.delete(`/productbrassgalleries/deletegallerybrassproduct/${galleryId}/images/${imageIndex}`);
+
 
 
 

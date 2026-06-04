@@ -37,6 +37,12 @@ const _nav = [
     to: '/product-gallery',
     icon: <CIcon icon={cilSatelite } customClassName="nav-icon" />,
   },
+  {
+    component: CNavItem,
+    name: 'Brass Memorial Urn',
+    to: '/brass-memorial-urns-gallery',
+    icon: <CIcon icon={cilSatelite } customClassName="nav-icon" />,
+  },
 
   {
     component: CNavTitle,
