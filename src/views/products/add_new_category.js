@@ -374,34 +374,54 @@ else if (name === 'ctaimage') {
 
                   <h5 className="section-title mt-4">FAQs</h5>
                   {category.faqs.map((faq, idx) => (
-                    <div className="faq-box mb-3" key={idx}>
-                      <CFormLabel>FAQ Title</CFormLabel>
-                      <CFormInput
-                        type="text"
-                        value={faq.title}
-                        onChange={(e) => handleFaqChange(idx, 'title', e.target.value)}
-                        placeholder="Enter FAQ title"
-                      />
-                      <CFormLabel className="mt-2">FAQ Description</CFormLabel>
-                      <CFormTextarea
-                        rows={3}
-                        value={faq.description}
-                        onChange={(e) => handleFaqChange(idx, 'description', e.target.value)}
-                        placeholder="Enter FAQ description"
-                      />
-                      {category.faqs.length > 1 && (
-                        <CButton
-                          color="danger"
-                          size="sm"
-                          className="mt-2"
-                          variant="outline"
-                          onClick={() => removeFaq(idx)}
-                        >
-                          Remove
-                        </CButton>
-                      )}
-                    </div>
-                  ))}
+                                                  <div key={idx} className="mb-3">
+                                                  <CFormLabel>Question #{idx + 1}</CFormLabel>
+                                                  <CFormInput
+                                                  value={faq.title}
+                                                  onChange={(e) =>
+                                                  handleFaqChange(idx, 'title', e.target.value)
+                                                  }
+                                                  placeholder="Enter Question"
+                                                  className="mb-2"
+                                                  />
+                  
+                                                  <CFormLabel>Answer</CFormLabel>
+                  
+                                                  <Editor
+                                                  apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
+                                                  value={faq.description}
+                                                  onEditorChange={(content) =>
+                                                  handleFaqChange(idx, 'description', content)
+                                                  }
+                                                  init={{
+                                                  height: 250,
+                                                  menubar: true,
+                                                  plugins: [
+                                                  'advlist', 'autolink', 'lists', 'link', 'image',
+                                                  'charmap', 'preview', 'anchor', 'searchreplace',
+                                                  'visualblocks', 'code', 'fullscreen',
+                                                  'insertdatetime', 'media', 'table', 'help', 'wordcount'
+                                                  ],
+                                                  toolbar:
+                                                  'undo redo | blocks | bold italic | alignleft aligncenter alignright | ' +
+                                                  'bullist numlist | link image | code fullscreen',
+                                                  }}
+                                                  />
+                  
+                                                  <div className="text-end">
+                                                  <CButton
+                                                  color="danger"
+                                                  size="sm"
+                                                  className="mt-2"
+                                                  variant="outline"
+                                                  onClick={() => removeFaq(idx)}
+                                                  disabled={category.faqs.length === 1}
+                                                  >
+                                                  Remove
+                                                  </CButton>
+                                                  </div>
+                                                  </div>
+                                                  ))}
                   <CButton color="info" className="mt-2" variant="outline" onClick={addFaq}>
                     + Add FAQ
                   </CButton>

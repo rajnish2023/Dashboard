@@ -433,43 +433,62 @@ const ProductCategoryUpdate = () => {
                     </div>
                     </div>
 
-                                    <div className="form-section">
-                                        <h5 className="section-title mt-4">FAQs</h5>
-                                        {category.faqs.map((faq, idx) => (
-                                            <div key={idx} className="mb-3">
-                                                <CFormLabel>Question #{idx + 1}</CFormLabel>
-                                                <CFormInput
-                                                    value={faq.title}
-                                                    onChange={(e) => handleFaqChange(idx, 'title', e.target.value)}
-                                                    placeholder="Enter Title"
-                                                    className="mb-2"
-                                                />
-                                                <CFormLabel>Answer</CFormLabel>
-                                                <CFormTextarea
-                                                    value={faq.description}
-                                                    onChange={(e) => handleFaqChange(idx, 'description', e.target.value)}
-                                                    rows={2}
-                                                    placeholder="Enter Description"
-                                                />
-                                                <div className="text-end">
-                                                    <CButton
-                                                        color="danger"
-                                                        size="sm"
-                                                        className="mt-2"
-                                                        variant="outline"
-                                                        onClick={() => removeFaq(idx)}
-                                                        disabled={category.faqs.length === 1}
-                                                    >
-                                                        Remove
-                                                    </CButton>
-                                                </div>
-                                            </div>
-                                        ))}
-                                        <CButton color="info" onClick={addFaq} variant="outline" className="mt-2">+ Add FAQ</CButton>
-                                    </div>
+                            <div className="form-section">
+                                <h5 className="section-title mt-4">FAQs</h5>
+                                {category.faqs.map((faq, idx) => (
+                                <div key={idx} className="mb-3">
+                                <CFormLabel>Question #{idx + 1}</CFormLabel>
+                                <CFormInput
+                                value={faq.title}
+                                onChange={(e) =>
+                                handleFaqChange(idx, 'title', e.target.value)
+                                }
+                                placeholder="Enter Question"
+                                className="mb-2"
+                                />
 
+                                <CFormLabel>Answer</CFormLabel>
+
+                                <Editor
+                                apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
+                                value={faq.description}
+                                onEditorChange={(content) =>
+                                handleFaqChange(idx, 'description', content)
+                                }
+                                init={{
+                                height: 250,
+                                menubar: true,
+                                plugins: [
+                                'advlist', 'autolink', 'lists', 'link', 'image',
+                                'charmap', 'preview', 'anchor', 'searchreplace',
+                                'visualblocks', 'code', 'fullscreen',
+                                'insertdatetime', 'media', 'table', 'help', 'wordcount'
+                                ],
+                                toolbar:
+                                'undo redo | blocks | bold italic | alignleft aligncenter alignright | ' +
+                                'bullist numlist | link image | code fullscreen',
+                                }}
+                                />
+
+                                <div className="text-end">
+                                <CButton
+                                color="danger"
+                                size="sm"
+                                className="mt-2"
+                                variant="outline"
+                                onClick={() => removeFaq(idx)}
+                                disabled={category.faqs.length === 1}
+                                >
+                                Remove
+                                </CButton>
                                 </div>
+                                </div>
+                                ))}
+                                <CButton color="info" onClick={addFaq} variant="outline" className="mt-2">+ Add FAQ</CButton>
                             </div>
+
+                        </div>
+                    </div>
 
                             <div className="form-actions mt-4">
                                 <CButton color="primary" onClick={handleSubmit}>Update</CButton>
