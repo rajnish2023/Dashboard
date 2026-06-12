@@ -16,6 +16,7 @@ const ProductCategory = () => {
     title: '',
     slug: '',
     shortdescription:'',
+    extDescription: '',
     description: '',
     status: 'active',
     image: null,
@@ -32,6 +33,7 @@ const ProductCategory = () => {
     ctaimage: null,
     aboutuspreview: null,
     ctapreview: null,
+    schema: [''],
   });
 
   const [errors, setErrors] = useState({});
@@ -45,6 +47,10 @@ const ProductCategory = () => {
   const handleEditorChange = (content) => {
     setCategory((prev) => ({ ...prev, description: content }));
   };
+
+    const handleExtDescriptionChange = (content) => {
+     setCategory(prev => ({ ...prev, extDescription: content }));
+};
 
   const handleInputChange = (e) => {
     const { name, value, files } = e.target;
@@ -123,13 +129,30 @@ else if (name === 'ctaimage') {
     setCategory((prev) => ({ ...prev, faqs: updatedFaqs }));
   };
 
+  const handleSchemaChange = (index, value) => {
+        const updatedSchema = [...category.schema];
+        updatedSchema[index] = value;
+        setCategory((prev) => ({ ...prev, schema: updatedSchema }));
+    };
+
+    const addSchema = () => {
+        setCategory((prev) => ({ ...prev, schema: [...prev.schema, ''] }));
+    };
+
+    const removeSchema = (index) => {
+        const updatedSchema = [...category.schema];
+        updatedSchema.splice(index, 1);
+        setCategory((prev) => ({ ...prev, schema: updatedSchema }));
+    };
+
 
   const validateForm = () => {
     const validationErrors = {};
     if (!category.title) validationErrors.title = 'Title is required';
     if (!category.slug) validationErrors.slug = 'Slug is required';
     if (!category.description) validationErrors.description = 'Description is required';
-    if (!category.shortdescription) validationErrors.shortdescription = 'Short Desription is required'
+    if (!category.shortdescription) validationErrors.shortdescription = 'Short Desription is required';
+    if (!category.extDescription) validationErrors.extDescription = 'Extra Short Description required';
 
     setErrors(validationErrors);
     return Object.keys(validationErrors).length === 0;
@@ -143,9 +166,10 @@ else if (name === 'ctaimage') {
     const formData = new FormData();
     Object.entries(category).forEach(([key, value]) => {
       if (key === 'preview') return;
-      if (key === 'faqs') {
-        formData.append('faqs', JSON.stringify(value));
-      } else if (Array.isArray(value)) {
+      if (key === 'faqs' || key === 'schema') {
+        formData.append(key, JSON.stringify(value));
+      }
+       else if (Array.isArray(value)) {
         value.forEach(val => formData.append(key, val));
       } else if (value) {
         formData.append(key, value);
@@ -224,6 +248,21 @@ else if (name === 'ctaimage') {
                     placeholder="Enter Short description"
                   />
                    {errors.shortdescription && <CFormText className="text-danger">{errors.shortdescription}</CFormText>}
+
+                   <CFormLabel className="mt-3">Extra Short Description</CFormLabel>
+                                                           <Editor
+                                                           apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
+                                                           value={category.extDescription}
+                                                           onEditorChange={handleExtDescriptionChange}
+                                                           init={{
+                                                               height: 400,
+                                                               menubar: true,
+                                                               plugins: ['image', 'link', 'code', 'lists', 'table', 'fullscreen'],
+                                                               toolbar: 'undo redo | bold italic | alignleft aligncenter alignright | image | link | code | fullscreen | numlist bullist',
+                                                               content_style: 'h1,h2,h3,h4,h5,h6 { color: #000; }',
+                                                           }}
+                                                           />
+                                                           {errors.extDescription && <CFormText className="text-danger">{errors.extDescription}</CFormText>}
 
                   <CFormLabel htmlFor="description" className="mt-3">Description</CFormLabel>
                   <Editor
@@ -425,6 +464,33 @@ else if (name === 'ctaimage') {
                   <CButton color="info" className="mt-2" variant="outline" onClick={addFaq}>
                     + Add FAQ
                   </CButton>
+
+                   <h5 className="section-title mt-4">Category Schema</h5>
+                    {category.schema.map((schemaText, idx) => (
+                        <div className="schema-box mb-3" key={idx}>
+                            <CFormLabel>Schema</CFormLabel>
+                            <CFormTextarea
+                                rows={3}
+                                value={schemaText}
+                                onChange={(e) => handleSchemaChange(idx, e.target.value)}
+                                placeholder="Enter category schema (JSON-LD or custom text)"
+                            />
+                            {category.schema.length > 1 && (
+                                <CButton
+                                    color="danger"
+                                    size="sm"
+                                    variant="outline"
+                                    className="mt-2"
+                                    onClick={() => removeSchema(idx)}
+                                >
+                                    Remove
+                                </CButton>
+                            )}
+                        </div>
+                    ))}
+                    <CButton color="success" className="mt-2" variant="outline" onClick={addSchema}>
+                        + Add More
+                    </CButton>
 
                 </div>
               </div>

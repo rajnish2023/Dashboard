@@ -411,37 +411,60 @@ const UpdateProduct = () => {
 
                                     <div className="form-section">
                                         <h5 className="section-title mt-4">FAQs</h5>
+
                                         {product.faqs.map((faq, idx) => (
-                                            <div key={idx} className="mb-3">
-                                                <CFormLabel>Question #{idx + 1}</CFormLabel>
+                                            <div className="faq-box mb-3" key={idx}>
+                                                <CFormLabel>FAQ Title</CFormLabel>
                                                 <CFormInput
+                                                    type="text"
                                                     value={faq.title}
-                                                    onChange={(e) => handleFaqChange(idx, 'title', e.target.value)}
-                                                    placeholder="Enter Title"
-                                                    className="mb-2"
+                                                    onChange={(e) =>
+                                                        handleFaqChange(idx, 'title', e.target.value)
+                                                    }
+                                                    placeholder="Enter FAQ title"
                                                 />
-                                                <CFormLabel>Answer</CFormLabel>
-                                                <CFormTextarea
+
+                                                <CFormLabel className="mt-2">
+                                                    FAQ Description
+                                                </CFormLabel>
+
+                                                <Editor
+                                                    apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
                                                     value={faq.description}
-                                                    onChange={(e) => handleFaqChange(idx, 'description', e.target.value)}
-                                                    rows={2}
-                                                    placeholder="Enter Description"
+                                                    onEditorChange={(content) =>
+                                                        handleFaqChange(idx, 'description', content)
+                                                    }
+                                                    init={{
+                                                        height: 250,
+                                                        menubar: false,
+                                                        plugins: [
+                                                            'lists',
+                                                            'link',
+                                                            'image',
+                                                            'table',
+                                                            'code',
+                                                            'fullscreen'
+                                                        ],
+                                                        toolbar:
+                                                            'undo redo | bold italic underline | ' +
+                                                            'bullist numlist | alignleft aligncenter alignright | ' +
+                                                            'link image | code fullscreen',
+                                                    }}
                                                 />
-                                                <div className="text-end">
+
+                                                {product.faqs.length > 1 && (
                                                     <CButton
                                                         color="danger"
                                                         size="sm"
                                                         className="mt-2"
-                                                        variant="outline"
                                                         onClick={() => removeFaq(idx)}
-                                                        disabled={product.faqs.length === 1}
                                                     >
                                                         Remove
                                                     </CButton>
-                                                </div>
+                                                )}
                                             </div>
                                         ))}
-                                        <CButton color="warning" onClick={addFaq} className="mt-2" variant="outline">+ Add FAQ</CButton>
+                                      <CButton color="warning" onClick={addFaq} className="mt-2" variant="outline">+ Add FAQ</CButton>
                                     </div>
                                     <h5 className="section-title mt-4">Product Schema</h5>
                                     {product.schema.map((schemaText, idx) => (

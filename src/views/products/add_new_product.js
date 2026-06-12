@@ -457,16 +457,40 @@ const CreateProduct = () => {
                                             <CFormInput
                                                 type="text"
                                                 value={faq.title}
-                                                onChange={(e) => handleFaqChange(idx, 'title', e.target.value)}
+                                                onChange={(e) =>
+                                                    handleFaqChange(idx, 'title', e.target.value)
+                                                }
                                                 placeholder="Enter FAQ title"
                                             />
-                                            <CFormLabel className="mt-2">FAQ Description</CFormLabel>
-                                            <CFormTextarea
-                                                rows={3}
+
+                                            <CFormLabel className="mt-2">
+                                                FAQ Description
+                                            </CFormLabel>
+
+                                            <Editor
+                                                apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
                                                 value={faq.description}
-                                                onChange={(e) => handleFaqChange(idx, 'description', e.target.value)}
-                                                placeholder="Enter FAQ description"
+                                                onEditorChange={(content) =>
+                                                    handleFaqChange(idx, 'description', content)
+                                                }
+                                                init={{
+                                                    height: 250,
+                                                    menubar: false,
+                                                    plugins: [
+                                                        'lists',
+                                                        'link',
+                                                        'image',
+                                                        'table',
+                                                        'code',
+                                                        'fullscreen'
+                                                    ],
+                                                    toolbar:
+                                                        'undo redo | bold italic underline | ' +
+                                                        'bullist numlist | alignleft aligncenter alignright | ' +
+                                                        'link image | code fullscreen',
+                                                }}
                                             />
+
                                             {product.faqs.length > 1 && (
                                                 <CButton
                                                     color="danger"
@@ -479,6 +503,7 @@ const CreateProduct = () => {
                                             )}
                                         </div>
                                     ))}
+
                                     <CButton color="warning" className="mt-2" variant="outline" onClick={addFaq}>
                                         + Add FAQ
                                     </CButton>

@@ -34,6 +34,7 @@ const ProductCategoryUpdate = () => {
         metaDescription: '',
         metaKeywords: '',
         faqs: [{ title: '', description: '' }],
+        schema: [''],
     });
 
     const [errors, setErrors] = useState({});
@@ -132,6 +133,22 @@ const ProductCategoryUpdate = () => {
         });
     };
 
+    const handleSchemaChange = (index, value) => {
+        const updatedSchema = [...category.schema];
+        updatedSchema[index] = value;
+        setCategory((prev) => ({ ...prev, schema: updatedSchema }));
+    };
+
+    const addSchema = () => {
+        setCategory((prev) => ({ ...prev, schema: [...prev.schema, ''] }));
+    };
+
+    const removeSchema = (index) => {
+        const updatedSchema = [...category.schema];
+        updatedSchema.splice(index, 1);
+        setCategory((prev) => ({ ...prev, schema: updatedSchema }));
+    };
+
     const validateForm = () => {
         const validationErrors = {};
         if (!category.title) validationErrors.title = 'Title is required';
@@ -160,8 +177,8 @@ const ProductCategoryUpdate = () => {
         const formData = new FormData();
         Object.entries(category).forEach(([key, value]) => {
             if (key === 'preview') return;
-            if (key === 'faqs') {
-              formData.append('faqs', JSON.stringify(value));
+            if (key === 'faqs' || key === 'schema') {
+              formData.append(key, JSON.stringify(value));
             } else if (Array.isArray(value)) {
               value.forEach(val => formData.append(key, val));
             } else if (value) {
@@ -186,6 +203,8 @@ const ProductCategoryUpdate = () => {
                 setCategory({
                     ...data.data,
                     extDescription: data.data.extdesc || '',
+                    schema: data.data.schema || [''],
+                    
                     preview: data.data.image ? `${APP_URL}/uploads/${data.data.image}` : null,
                     previewcateicon: data.data.categoryicon? `${APP_URL}/uploads/${data.data.categoryicon}` : null,
                     categoryfeaturedpreview: data.data.featuredimage? `${APP_URL}/uploads/${data.data.featuredimage}` : null,
@@ -485,6 +504,32 @@ const ProductCategoryUpdate = () => {
                                 </div>
                                 ))}
                                 <CButton color="info" onClick={addFaq} variant="outline" className="mt-2">+ Add FAQ</CButton>
+                    <h5 className="section-title mt-4">Category Schema</h5>
+                    {category.schema.map((schemaText, idx) => (
+                        <div className="schema-box mb-3" key={idx}>
+                            <CFormLabel>Schema</CFormLabel>
+                            <CFormTextarea
+                                rows={3}
+                                value={schemaText}
+                                onChange={(e) => handleSchemaChange(idx, e.target.value)}
+                                placeholder="Enter category schema (JSON-LD or custom text)"
+                            />
+                            {category.schema.length > 1 && (
+                                <CButton
+                                    color="danger"
+                                    size="sm"
+                                    variant="outline"
+                                    className="mt-2"
+                                    onClick={() => removeSchema(idx)}
+                                >
+                                    Remove
+                                </CButton>
+                            )}
+                        </div>
+                    ))}
+                    <CButton color="success" className="mt-2" variant="outline" onClick={addSchema}>
+                        + Add More
+                    </CButton>
                             </div>
 
                         </div>
