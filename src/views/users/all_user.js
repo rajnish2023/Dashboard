@@ -46,6 +46,7 @@ const User = () => {
     profilePic: '',
     aboutus: 'Hey there',
     linkedin: '',
+    designation: '', // Added designation field
     status: 'Pending',
     role: 'content-writer'
   });
@@ -56,6 +57,7 @@ const User = () => {
     confirmPassword: '',
     profilePic: '',
     linkedin: '',
+    designation: '', // Added designation error field
   });
 
   // State for delete confirmation
@@ -108,6 +110,7 @@ const User = () => {
     formData.append('role', currentUser.role);
     formData.append('linkedin', currentUser.linkedin);
     formData.append('aboutus', currentUser.aboutus);
+    formData.append('designation', currentUser.designation); // Added designation
     if (profilePic) {
       formData.append('profilePic', profilePic);
     }
@@ -128,13 +131,6 @@ const User = () => {
       alert('Update failed');
     }
   };
-
-
-
-
-
-
-
 
   const toggleModal = () => {
     setModalVisible(!modalVisible);
@@ -197,6 +193,11 @@ const User = () => {
       formIsValid = false;
     }
 
+    if (!newUser.designation) {
+      validationErrors.designation = 'Designation is required.';
+      formIsValid = false;
+    }
+
     setErrors(validationErrors);
     return formIsValid;
   };
@@ -214,6 +215,7 @@ const User = () => {
       formData.append('confirmPassword', newUser.confirmPassword);
       formData.append('aboutus', newUser.aboutus);
       formData.append('linkedin', newUser.linkedin);
+      formData.append('designation', newUser.designation); // Added designation
       formData.append('status', newUser.status);
       formData.append('role', newUser.role);
       if (newUser.profilePic) {
@@ -231,6 +233,7 @@ const User = () => {
         profilePic: '',
         aboutus: 'Hey there',
         linkedin: '',
+        designation: '', // Reset designation
         status: 'Pending',
         role: 'user'
       });
@@ -266,7 +269,8 @@ const User = () => {
   const filteredUsers = users.filter((user) =>
     (user.name ? user.name.toLowerCase() : '').includes(searchTerm.toLowerCase()) ||
     (user.email ? user.email.toLowerCase() : '').includes(searchTerm.toLowerCase()) ||
-    (user.role ? user.role.toLowerCase() : '').includes(searchTerm.toLowerCase())
+    (user.role ? user.role.toLowerCase() : '').includes(searchTerm.toLowerCase()) ||
+    (user.designation ? user.designation.toLowerCase() : '').includes(searchTerm.toLowerCase()) // Added designation to search
   );
 
   return (
@@ -291,6 +295,7 @@ const User = () => {
               <CTableHeaderCell scope="col">#</CTableHeaderCell>
               <CTableHeaderCell scope="col">Name</CTableHeaderCell>
               <CTableHeaderCell scope="col">Email</CTableHeaderCell>
+              <CTableHeaderCell scope="col">Designation</CTableHeaderCell> {/* Added Designation column */}
               <CTableHeaderCell scope="col">Role</CTableHeaderCell>
               <CTableHeaderCell scope="col">Actions</CTableHeaderCell>
             </CTableRow>
@@ -301,6 +306,7 @@ const User = () => {
                 <CTableHeaderCell scope="row">{index + 1}</CTableHeaderCell>
                 <CTableDataCell>{user.name}</CTableDataCell>
                 <CTableDataCell>{user.email}</CTableDataCell>
+                <CTableDataCell>{user.designation || 'N/A'}</CTableDataCell> {/* Display designation */}
                 <CTableDataCell>{user.role}</CTableDataCell>
                 <CTableDataCell>
                 <CButton color="info" variant="outline" onClick={() => openEditModal(user)} className="mx-3">Edit</CButton>
@@ -395,6 +401,19 @@ const User = () => {
                 {errors.profilePic && <CFormText className="text-danger">{errors.profilePic}</CFormText>}
               </CCol>
               <CCol xs={6} className="mb-3">
+                <CFormLabel htmlFor="designation">Designation</CFormLabel> {/* Added Designation field */}
+                <CFormInputModal
+                  id="designation"
+                  name="designation"
+                  placeholder="Enter designation"
+                  value={newUser.designation}
+                  onChange={handleInputChange}
+                />
+                {errors.designation && <CFormText className="text-danger">{errors.designation}</CFormText>}
+              </CCol>
+            </CRow>
+            <CRow>
+              <CCol xs={6} className="mb-3">
                 <CFormLabel htmlFor="userRole">Role</CFormLabel>
                 <CFormSelect
                   id="userRole"
@@ -407,9 +426,7 @@ const User = () => {
                   <option value="superAdmin">Super Admin</option>
                 </CFormSelect>
               </CCol>
-            </CRow>
-            <CRow>
-              <CCol xs={12} className="mb-3">
+              <CCol xs={6} className="mb-3">
                 <CFormLabel htmlFor="linkedin">LinkedIn</CFormLabel>
                 <CFormInputModal
                   id="linkedin"
@@ -466,6 +483,16 @@ const User = () => {
                   placeholder="Email"
                   value={currentUser.email}
                   onChange={(e) => setCurrentUser({ ...currentUser, email: e.target.value })}
+                  style={{ borderRadius: '10px', padding: '10px' }}
+                />
+              </CInputGroup>
+              <CInputGroup className="mb-3">
+                <CInputGroupText><CIcon icon={cilUser} /></CInputGroupText>
+                <CFormInput
+                  name="designation"
+                  placeholder="Designation"
+                  value={currentUser.designation || ''}
+                  onChange={(e) => setCurrentUser({ ...currentUser, designation: e.target.value })}
                   style={{ borderRadius: '10px', padding: '10px' }}
                 />
               </CInputGroup>

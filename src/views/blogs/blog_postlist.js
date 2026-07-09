@@ -200,7 +200,7 @@ const BlogPostList = () => {
             {filteredBlogPosts.map((post, index) => (
               <CTableRow key={post._id}>
                 <CTableDataCell>{index + 1}</CTableDataCell>
-                <CTableDataCell>{post.title}</CTableDataCell>
+                <CTableDataCell>{post.title.length > 30 ? post.title.substring(0,30) + "..." : post.title}</CTableDataCell>
                 
                       <CTableDataCell>
                         {post?.author?.name || "Admin"}
