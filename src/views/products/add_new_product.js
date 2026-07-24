@@ -21,6 +21,7 @@ const CreateProduct = () => {
         price: '',
         stock: '',
         category: '',
+        subcategory: '',
         status: 'active',
         images: [],
         preview: [],
@@ -29,7 +30,7 @@ const CreateProduct = () => {
         metaKeywords: '',
         faqs: [{ title: '', description: '' }],
         specifications: [{ label: '', value: '' }],
-        schema: [''],
+        schemaMarkup: [''],
     });
 
     const [categories, setCategories] = useState([]);
@@ -83,6 +84,9 @@ const CreateProduct = () => {
             }));
         }
 
+        else if (name === 'category') {
+            setProduct((prev) => ({ ...prev, category: value, subcategory: '' }));
+        }
         else {
             setProduct((prev) => ({ ...prev, [name]: value }));
         }
@@ -156,19 +160,19 @@ const CreateProduct = () => {
     };
 
     const handleSchemaChange = (index, value) => {
-        const updatedSchema = [...product.schema];
+        const updatedSchema = [...product.schemaMarkup];
         updatedSchema[index] = value;
-        setProduct((prev) => ({ ...prev, schema: updatedSchema }));
+        setProduct((prev) => ({ ...prev, schemaMarkup: updatedSchema }));
     };
 
     const addSchema = () => {
-        setProduct((prev) => ({ ...prev, schema: [...prev.schema, ''] }));
+        setProduct((prev) => ({ ...prev, schemaMarkup: [...prev.schemaMarkup, ''] }));
     };
 
     const removeSchema = (index) => {
-        const updatedSchema = [...product.schema];
+        const updatedSchema = [...product.schemaMarkup];
         updatedSchema.splice(index, 1);
-        setProduct((prev) => ({ ...prev, schema: updatedSchema }));
+        setProduct((prev) => ({ ...prev, schemaMarkup: updatedSchema }));
     };
 
     const validateForm = () => {
@@ -196,7 +200,7 @@ const CreateProduct = () => {
         const formData = new FormData();
         Object.entries(product).forEach(([key, value]) => {
             if (key === 'preview') return;
-            if (key === 'faqs' || key === 'specifications' || key === 'schema') {
+            if (key === 'faqs' || key === 'specifications' || key === 'schemaMarkup') {
                 formData.append(key, JSON.stringify(value));
             } else if (Array.isArray(value)) {
                 value.forEach(val => formData.append(key, val));
@@ -214,6 +218,12 @@ const CreateProduct = () => {
             setLoading(false);
         }
     };
+
+    const parentCategories = categories.filter(cat => !cat.parent);
+    const subCategories = categories.filter(cat => {
+        const parentId = cat.parent && typeof cat.parent === 'object' ? cat.parent._id : cat.parent;
+        return parentId === product.category;
+    });
 
     return (
         <div className="product-category-container">
@@ -289,19 +299,33 @@ const CreateProduct = () => {
                                     />
                                     {errors.stock && <CFormText className="text-danger">{errors.stock}</CFormText>}
 
-                                    <CFormLabel htmlFor="category" className="mt-3">Category</CFormLabel>
-                                    <CFormSelect
-                                        id="category"
-                                        name="category"
-                                        value={product.category}
-                                        onChange={handleInputChange}
-                                    >
-                                        <option value="">Select a category</option>
-                                        {categories.map(cat => (
-                                            <option key={cat._id} value={cat._id}>{cat.title}</option>
-                                        ))}
-                                    </CFormSelect>
-                                    {errors.category && <CFormText className="text-danger">{errors.category}</CFormText>}
+                                     <CFormLabel htmlFor="category" className="mt-3">Category</CFormLabel>
+                                     <CFormSelect
+                                         id="category"
+                                         name="category"
+                                         value={product.category}
+                                         onChange={handleInputChange}
+                                     >
+                                         <option value="">Select a category</option>
+                                         {parentCategories.map(cat => (
+                                             <option key={cat._id} value={cat._id}>{cat.title}</option>
+                                         ))}
+                                     </CFormSelect>
+                                     {errors.category && <CFormText className="text-danger">{errors.category}</CFormText>}
+
+                                     <CFormLabel htmlFor="subcategory" className="mt-3">Subcategory</CFormLabel>
+                                     <CFormSelect
+                                         id="subcategory"
+                                         name="subcategory"
+                                         value={product.subcategory}
+                                         onChange={handleInputChange}
+                                         disabled={!product.category}
+                                     >
+                                         <option value="">Select a subcategory</option>
+                                         {subCategories.map(cat => (
+                                             <option key={cat._id} value={cat._id}>{cat.title}</option>
+                                         ))}
+                                     </CFormSelect>
 
                                     <div className="dropzone mt-4">
                                         <label htmlFor="images">Upload Images (Max 5)</label>
@@ -509,7 +533,7 @@ const CreateProduct = () => {
                                     </CButton>
 
                                      <h5 className="section-title mt-4">Product Schema</h5>
-                                    {product.schema.map((schemaText, idx) => (
+                                    {product.schemaMarkup.map((schemaText, idx) => (
                                         <div className="schema-box mb-3" key={idx}>
                                             <CFormLabel>Schema</CFormLabel>
                                             <CFormTextarea
@@ -518,14 +542,14 @@ const CreateProduct = () => {
                                                 onChange={(e) => handleSchemaChange(idx, e.target.value)}
                                                 placeholder="Enter product schema (JSON-LD or custom text)"
                                             />
-                                            {product.schema.length > 1 && (
+                                            {product.schemaMarkup.length > 1 && (
                                                 <CButton
                                                     color="danger"
                                                     size="sm"
                                                     variant="outline"
                                                     className="mt-2"
                                                     onClick={() => removeSchema(idx)}
-                                                >
+                                                 >
                                                     Remove
                                                 </CButton>
                                             )}

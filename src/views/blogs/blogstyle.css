@@ -1,69 +1,216 @@
+/* Solid Premium Admin UI Theme for Blogs */
 
-  
-  .card-header {
-    font-size: 18px;
-    padding: 15px;
-  }
-  
-  .form-label {
-    font-weight: bold;
-    margin-bottom: 5px;
-  }
-  
-  .form-input, .form-textarea, .form-select {
-    width: 100%;
-    padding: 10px;
-    margin-bottom: 15px;
-    border-radius: 8px;
-    border: 1px solid #ddd;
-  }
-  
-  .form-input:focus, .form-textarea:focus, .form-select:focus {
-    border-color: #4e73df;
-  }
-  
-  .image-preview img {
-    border-radius: 8px;
-  }
-  
-  .submit-btn {
-    width: 200px;
-    padding: 10px 15px;
-    border-radius: 8px;
-    font-size: 16px;
-  }
-
-
-
-/* loader effect */
-
-.bg-light-gradient {
-  background: linear-gradient(to bottom, #f0f4f8, #dfe4ea);
+.form-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 30px 24px !important;
 }
 
-
-
-.loading-overlay {
-position: fixed;
-top: 0;
-left: 0;
-right: 0;
-bottom: 0;
-background-color: rgba(0, 0, 0, 0.5);  
-display: flex;
-justify-content: center;
-align-items: center;
-z-index: 9999; 
+/* Top Action Header */
+.page-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e2e8f0;
 }
 
-.loading-content {
-text-align: center;
-color: white;
+.page-title-area h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+  letter-spacing: -0.02em;
 }
 
-.loading-content p {
-margin-top: 10px;
-font-size: 18px;
-font-weight: bold;
+.page-title-area p {
+  font-size: 0.875rem;
+  color: #64748b;
+  margin: 4px 0 0 0;
 }
-  
+
+.header-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* Card Styling - Solid, Crisp and Defined */
+.form-container .card {
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px 0 rgba(0, 0, 0, 0.03) !important;
+  background-color: #ffffff !important;
+  overflow: hidden;
+  margin-bottom: 24px !important;
+}
+
+.form-container .card-header {
+  background-color: #f8fafc !important; /* solid light header backing */
+  border-bottom: 1px solid #e2e8f0 !important;
+  padding: 16px 24px !important;
+  font-weight: 700 !important;
+  font-size: 0.95rem !important;
+  color: #1e293b !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.form-container .card-body {
+  padding: 24px !important;
+}
+
+/* Form Labels */
+.form-label {
+  font-weight: 600 !important;
+  color: #334155 !important;
+  font-size: 0.8rem !important;
+  margin-top: 14px;
+  margin-bottom: 6px !important;
+  display: block;
+}
+
+/* Solid Clean White Inputs */
+.form-input, .form-textarea, .form-select {
+  width: 100%;
+  padding: 10px 14px !important;
+  margin-bottom: 4px !important;
+  border-radius: 8px !important;
+  border: 1px solid #cbd5e1 !important;
+  background-color: #ffffff !important; /* Crisp white background */
+  font-size: 0.875rem !important;
+  color: #0f172a !important;
+  font-weight: 500 !important;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out !important;
+}
+
+.form-input:focus, .form-textarea:focus, .form-select:focus {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+  outline: 0;
+}
+
+.form-textarea {
+  min-height: 100px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* File Selector Dropzone */
+.form-file {
+  border: 1.5px dashed #cbd5e1 !important;
+  background-color: #f8fafc !important;
+  padding: 20px !important;
+  border-radius: 8px !important;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out !important;
+  font-size: 0.85rem !important;
+}
+
+.form-file:hover {
+  background-color: #f1f5f9 !important;
+  border-color: #2563eb !important;
+}
+
+/* Image Previews */
+.image-preview {
+  margin-top: 12px;
+  display: inline-block;
+  border-radius: 8px;
+  padding: 4px;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+}
+
+.image-preview img {
+  border-radius: 6px !important;
+  display: block;
+}
+
+/* Custom Action Buttons */
+.submit-btn {
+  font-weight: 600 !important;
+  font-size: 0.875rem !important;
+  padding: 10px 20px !important;
+  border-radius: 8px !important;
+  background-color: #2563eb !important;
+  border: 1px solid #1d4ed8 !important;
+  color: #ffffff !important;
+  transition: all 0.15s ease-in-out !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+.submit-btn:hover {
+  background-color: #1d4ed8 !important;
+  border-color: #1e40af !important;
+  transform: translateY(-0.5px);
+}
+
+.cancel-btn {
+  font-weight: 600 !important;
+  font-size: 0.875rem !important;
+  padding: 10px 20px !important;
+  border-radius: 8px !important;
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #334155 !important;
+  transition: all 0.15s ease-in-out !important;
+}
+
+.cancel-btn:hover {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+/* TinyMCE Text Editor container styling */
+.tox-tinymce {
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+/* Schema Lists dynamic buttons */
+.form-container .btn-outline-danger {
+  font-weight: 600 !important;
+  font-size: 0.75rem !important;
+  padding: 5px 10px !important;
+  border-radius: 6px !important;
+  margin-top: 6px;
+  border: 1.5px solid #ef4444 !important;
+  color: #ef4444 !important;
+}
+
+.form-container .btn-outline-danger:hover {
+  background-color: #ef4444 !important;
+  color: #ffffff !important;
+}
+
+.form-container .btn-outline-success {
+  font-weight: 600 !important;
+  font-size: 0.75rem !important;
+  padding: 5px 10px !important;
+  border-radius: 6px !important;
+  border: 1.5px solid #10b981 !important;
+  color: #10b981 !important;
+}
+
+.form-container .btn-outline-success:hover {
+  background-color: #10b981 !important;
+  color: #ffffff !important;
+}
+
+/* SEO Score Meter details */
+.seo-score-card {
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+}
+
+.seo-score-card ul li {
+  padding: 8px 12px;
+  background-color: #ffffff;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  border: 1px solid #e2e8f0;
+}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Editor } from '@tinymce/tinymce-react';
 import './blogstyle.css';
+import SEOAnalyzerCard from '../../components/SEOAnalyzerCard';
 import {
   CForm,
   CFormInput,
@@ -227,12 +228,27 @@ const CreateBlogPost = () => {
                                 </div>
                             </div>
                         )}
-    <CForm onSubmit={handleSubmit}>
-      <CRow className="form-container" style={{ padding: '20px' }}>
-        {/* Left Column (col-9) */}
-        <CCol xs={12} md={8} className="mb-4">
+     <CForm onSubmit={handleSubmit}>
+       <div className="form-container">
+         {/* Page Action Header */}
+         <div className="page-header-row">
+           <div className="page-title-area">
+             <h3>Create Blog Post</h3>
+             <p>Write, optimize, and publish your new article</p>
+           </div>
+           <div className="header-actions">
+             <a href="/all-blogs" className="btn cancel-btn">Cancel</a>
+             <CButton color="primary" type="submit" className="submit-btn">
+               Create Blog Post
+             </CButton>
+           </div>
+         </div>
+
+         <CRow>
+           {/* Left Column (col-8) */}
+           <CCol xs={12} md={8} className="mb-4">
           <CCard>
-            <CCardHeader className="bg-primary text-white">
+            <CCardHeader>
               <strong>Blog Details</strong>
             </CCardHeader>
             <CCardBody>
@@ -289,27 +305,12 @@ const CreateBlogPost = () => {
                   <img
                     src={bannerPreview}
                     alt="Banner Preview"
-                    style={{ width: '10%', height: 'auto', borderRadius: '8px' }}
+                    style={{ width: '120px', height: '80px', objectFit: 'cover', borderRadius: '8px' }}
                   />
                 </div>
               )}
 
-              {/* Category Dropdown */}
-              <CFormLabel htmlFor="category" className="form-label">Category</CFormLabel>
-              <CFormSelect
-                id="category"
-                name="category"
-                value={newPost.category}
-                onChange={handleInputChange}
-                className="form-select"
-              >
-                <option value="">Select Category</option>
-                {categories.map((category) => (
-                  <option key={category._id} value={category._id}>
-                    {category.title}
-                  </option>
-                ))}
-              </CFormSelect>
+
               {/* Content Field with TinyMCE Editor */}
               <CFormLabel htmlFor="content" className="form-label">Content</CFormLabel>
               <Editor
@@ -333,11 +334,56 @@ const CreateBlogPost = () => {
           </CCard>
         </CCol>
 
-        {/* Right Column (col-3) */}
+        {/* Right Column (col-4) */}
         <CCol xs={12} md={4} className="mb-4">
-          <CCard>
-            <CCardHeader className="bg-secondary text-white">
-              <strong>Meta Information</strong>
+          
+          {/* Publish Card */}
+          <CCard className="mb-4">
+            <CCardHeader>
+              <strong>Status</strong>
+            </CCardHeader>
+            <CCardBody>
+              <CFormSelect
+                id="status"
+                name="status"
+                value={newPost.status}
+                onChange={handleInputChange}
+                className="form-select"
+              >
+                <option value="Draft">Draft</option>
+                <option value="Published">Published</option>
+              </CFormSelect>
+            </CCardBody>
+          </CCard>
+
+          {/* Categorization Card */}
+          <CCard className="mb-4">
+            <CCardHeader>
+              <strong>Category</strong>
+            </CCardHeader>
+            <CCardBody>
+              <CFormLabel htmlFor="category" className="form-label">Assign Category</CFormLabel>
+              <CFormSelect
+                id="category"
+                name="category"
+                value={newPost.category}
+                onChange={handleInputChange}
+                className="form-select"
+              >
+                <option value="">Select Category</option>
+                {categories.map((category) => (
+                  <option key={category._id} value={category._id}>
+                    {category.title}
+                  </option>
+                ))}
+              </CFormSelect>
+            </CCardBody>
+          </CCard>
+
+          {/* Meta Information Card */}
+          <CCard className="mb-4">
+            <CCardHeader>
+              <strong>Meta Settings</strong>
             </CCardHeader>
             <CCardBody>
               {/* Meta Title */}
@@ -384,22 +430,9 @@ const CreateBlogPost = () => {
               />
               {metaImagePreview && (
                 <div className="image-preview" style={{ marginTop: '10px' }}>
-                  <img src={metaImagePreview} alt="Meta Image Preview" style={{ width: '10%', height: 'auto' }} />
+                  <img src={metaImagePreview} alt="Meta Image Preview" style={{ width: '120px', height: '80px', objectFit: 'cover', borderRadius: '8px' }} />
                 </div>
               )}
-
-              {/* Blog Status */}
-              <CFormLabel htmlFor="status" className="form-label">Status</CFormLabel>
-              <CFormSelect
-                id="status"
-                name="status"
-                value={newPost.status}
-                onChange={handleInputChange}
-                className="form-select"
-              >
-                <option value="Draft">Draft</option>
-                <option value="Published">Published</option>
-              </CFormSelect>
 
               {/* Structured Data (Schema) */}
               <CFormLabel className="form-label mt-3">Structured Data (Schema)</CFormLabel>
@@ -410,6 +443,7 @@ const CreateBlogPost = () => {
                       value={schemaText}
                       onChange={(e) => handleSchemaChange(idx, e.target.value)}
                       placeholder="Enter JSON-LD or structured data"
+                      className="form-textarea"
                     />
                     {newPost.schema.length > 1 && (
                       <CButton
@@ -432,19 +466,14 @@ const CreateBlogPost = () => {
                 >
                   Add Schema
                 </CButton>
-              
-
-              {/* Submit Button */}
-              <div className="text-center mt-4">
-                <CButton color="primary" type="submit" className="submit-btn">
-                  Create Blog Post
-                </CButton>
-              </div>
             </CCardBody>
           </CCard>
-        </CCol>
-      </CRow>
-    </CForm>
+          
+          <SEOAnalyzerCard post={newPost} />
+         </CCol>
+       </CRow>
+       </div>
+     </CForm>
     </>
     
   );

@@ -24,7 +24,8 @@ const BlogPostList = () => {
       const response = await BlogPosts(token);
       setLoading(true);
       if (Array.isArray(response.data)) {
-        setBlogPosts(response.data);
+        const sorted = [...response.data].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        setBlogPosts(sorted);
         setLoading(false);
       } else {
         setBlogPosts([]);

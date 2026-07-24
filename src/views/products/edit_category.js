@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import {
     CButton, CCard, CCardBody, CCardHeader,
-    CCol, CForm, CFormInput, CFormLabel,
+    CCol, CRow, CForm, CFormInput, CFormLabel,
     CFormSelect, CFormTextarea, CFormText, CSpinner
 } from '@coreui/react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { fetchProductCategoryById, updateProductCategory } from '../../api/api';
+import { fetchProductCategoryById, updateProductCategory, fetchProductCategories } from '../../api/api';
 import './productstyle.css';
+import '../blogs/blogstyle.css';
 import { Editor } from '@tinymce/tinymce-react';
 
 const ProductCategoryUpdate = () => {
@@ -34,9 +35,11 @@ const ProductCategoryUpdate = () => {
         metaDescription: '',
         metaKeywords: '',
         faqs: [{ title: '', description: '' }],
-        schema: [''],
+        schemaMarkup: [''],
+        parent: '',
     });
 
+    const [categories, setCategories] = useState([]);
     const [errors, setErrors] = useState({});
     const [serverError, setServerError] = useState('');
     const [loading, setLoading] = useState(false);
@@ -134,19 +137,19 @@ const ProductCategoryUpdate = () => {
     };
 
     const handleSchemaChange = (index, value) => {
-        const updatedSchema = [...category.schema];
+        const updatedSchema = [...category.schemaMarkup];
         updatedSchema[index] = value;
-        setCategory((prev) => ({ ...prev, schema: updatedSchema }));
+        setCategory((prev) => ({ ...prev, schemaMarkup: updatedSchema }));
     };
 
     const addSchema = () => {
-        setCategory((prev) => ({ ...prev, schema: [...prev.schema, ''] }));
+        setCategory((prev) => ({ ...prev, schemaMarkup: [...prev.schemaMarkup, ''] }));
     };
 
     const removeSchema = (index) => {
-        const updatedSchema = [...category.schema];
+        const updatedSchema = [...category.schemaMarkup];
         updatedSchema.splice(index, 1);
-        setCategory((prev) => ({ ...prev, schema: updatedSchema }));
+        setCategory((prev) => ({ ...prev, schemaMarkup: updatedSchema }));
     };
 
     const validateForm = () => {
@@ -177,7 +180,7 @@ const ProductCategoryUpdate = () => {
         const formData = new FormData();
         Object.entries(category).forEach(([key, value]) => {
             if (key === 'preview') return;
-            if (key === 'faqs' || key === 'schema') {
+            if (key === 'faqs' || key === 'schemaMarkup') {
               formData.append(key, JSON.stringify(value));
             } else if (Array.isArray(value)) {
               value.forEach(val => formData.append(key, val));
@@ -197,13 +200,22 @@ const ProductCategoryUpdate = () => {
     };
 
     useEffect(() => {
+        const loadCategories = async () => {
+            try {
+                const res = await fetchProductCategories();
+                setCategories((res.data || []).filter(cat => cat._id !== id));
+            } catch (err) {
+                console.error('Failed to load categories:', err);
+            }
+        };
         const fetchCategory = async () => {
             try {
                 const data = await fetchProductCategoryById(id);
                 setCategory({
                     ...data.data,
+                    parent: data.data.parent?._id || data.data.parent || '',
                     extDescription: data.data.extdesc || '',
-                    schema: data.data.schema || [''],
+                    schemaMarkup: data.data.schemaMarkup || [''],
                     
                     preview: data.data.image ? `${APP_URL}/uploads/${data.data.image}` : null,
                     previewcateicon: data.data.categoryicon? `${APP_URL}/uploads/${data.data.categoryicon}` : null,
@@ -219,6 +231,7 @@ const ProductCategoryUpdate = () => {
             }
         };
 
+        loadCategories();
         fetchCategory();
     }, [id, token]);
 
@@ -231,18 +244,45 @@ const ProductCategoryUpdate = () => {
     }
 
     return (
-        <div className="product-category-container">
-            <CCard className="form-card">
-                <CCardHeader className="form-header">Update Product Category</CCardHeader>
-                <CCardBody>
-                    {serverError && <p className="text-danger">{serverError}</p>}
-                    {loading ? (
-                        <div className="text-center py-5"><CSpinner color="primary" size="lg" /></div>
-                    ) : (
-                        <CForm>
-                            <div className="form-grid">
-                                <div className="form-section">
-                                    <h5 className="section-title">Category Details</h5>
+        <>
+            {loading && (
+                <div className="loading-overlay">
+                    <div className="loading-content">
+                        <CSpinner color="primary" size="lg" />
+                        <p>Please wait, Your request is processing...</p>
+                    </div>
+                </div>
+            )}
+            <CForm onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+                <div className="form-container">
+                    {/* Page Action Header */}
+                    <div className="page-header-row">
+                        <div className="page-title-area">
+                            <h3>Update Product Category</h3>
+                            <p>Update configurations, images, FAQs and meta details</p>
+                        </div>
+                        <div className="header-actions">
+                            <CButton color="secondary" className="cancel-btn" onClick={() => navigate('/product-categories')}>
+                                Cancel
+                            </CButton>
+                            <CButton color="primary" type="submit" className="submit-btn">
+                                Save Changes
+                            </CButton>
+                        </div>
+                    </div>
+
+                    {serverError && <p className="text-danger mb-4">{serverError}</p>}
+
+                    <CRow>
+                        {/* Left Column (col-8) */}
+                        <CCol xs={12} md={8} className="mb-4">
+                            
+                            {/* Category Details Card */}
+                            <CCard className="mb-4">
+                                <CCardHeader>
+                                    <strong>Category Details</strong>
+                                </CCardHeader>
+                                <CCardBody>
                                     <CFormLabel htmlFor="title">Title</CFormLabel>
                                     <CFormInput
                                         id="title"
@@ -250,6 +290,7 @@ const ProductCategoryUpdate = () => {
                                         value={category.title}
                                         onChange={handleTitleChange}
                                         placeholder="Enter title"
+                                        className="form-input"
                                     />
                                     {errors.title && <CFormText className="text-danger">{errors.title}</CFormText>}
 
@@ -260,73 +301,187 @@ const ProductCategoryUpdate = () => {
                                         value={category.slug}
                                         onChange={handleInputChange}
                                         placeholder="Enter slug"
+                                        className="form-input"
                                     />
                                     {errors.slug && <CFormText className="text-danger">{errors.slug}</CFormText>}
 
-                                    <div className="dropzone mt-4">
-                                        <label htmlFor="image">Upload Image</label>
-                                        <div className="dropzone-box mt-2">
-                                            <input
-                                                type="file"
-                                                name="image"
-                                                id="image"
-                                                accept="image/*"
-                                                onChange={handleInputChange}
-                                                className="dropzone-input"
-                                            />
-                                            {category.preview ? (
-                                                <img src={category.preview} alt="Preview" className="image-preview" />
-                                            ) : (
-                                                <p>Drag & drop or click to upload</p>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                <CFormLabel htmlFor="shortdescription" className="mt-3">Short Description</CFormLabel>
-                                        <CFormTextarea
-                                            id="shortdescription"
-                                            name="shortdescription"
-                                            value={category.shortdescription}
-                                            onChange={handleInputChange}
-                                            rows={4}
-                                            placeholder="Enter Short description"
-                                        />
-                                        {errors.shortdescription && <CFormText className="text-danger">{errors.shortdescription}</CFormText>}
+                                    <CFormLabel htmlFor="shortdescription" className="mt-3">Short Description</CFormLabel>
+                                    <CFormTextarea
+                                        id="shortdescription"
+                                        name="shortdescription"
+                                        value={category.shortdescription}
+                                        onChange={handleInputChange}
+                                        rows={3}
+                                        placeholder="Enter Short description"
+                                        className="form-textarea"
+                                    />
+                                    {errors.shortdescription && <CFormText className="text-danger">{errors.shortdescription}</CFormText>}
 
                                     <CFormLabel className="mt-3">Extra Short Description</CFormLabel>
-                                        <Editor
+                                    <Editor
                                         apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
                                         value={category.extDescription}
                                         onEditorChange={handleExtDescriptionChange}
                                         init={{
-                                            height: 400,
+                                            height: 300,
                                             menubar: true,
                                             plugins: ['image', 'link', 'code', 'lists', 'table', 'fullscreen'],
                                             toolbar: 'undo redo | bold italic | alignleft aligncenter alignright | image | link | code | fullscreen | numlist bullist',
                                             content_style: 'h1,h2,h3,h4,h5,h6 { color: #000; }',
                                         }}
-                                        />
-                                        {errors.extDescription && <CFormText className="text-danger">{errors.extDescription}</CFormText>}
-                                    
+                                    />
+                                    {errors.extDescription && <CFormText className="text-danger">{errors.extDescription}</CFormText>}
+
                                     <CFormLabel htmlFor="description" className="mt-3">Description</CFormLabel>
                                     <Editor
                                         apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
                                         value={category.description}
                                         onEditorChange={handleEditorChange}
                                         init={{
-                                            height: 500,
+                                            height: 400,
                                             menubar: true,
                                             plugins: ['image', 'link', 'code', 'lists', 'table', 'fullscreen'],
-                                            toolbar:
-                                                'undo redo | bold italic | alignleft aligncenter alignright | image | link | h1 h2 h3 h4 h5 h6 | code | fullscreen |numlist bullist',
+                                            toolbar: 'undo redo | bold italic | alignleft aligncenter alignright | image | link | h1 h2 h3 h4 h5 h6 | code | fullscreen | numlist bullist',
                                             content_style: 'h1,h2,h3,h4,h5,h6 { color: #000; }',
                                         }}
                                     />
                                     {errors.description && <CFormText className="text-danger">{errors.description}</CFormText>}
-                                </div>
-                                <div className="form-section">
-                                    <h5 className="section-title">SEO Details</h5>
+                                </CCardBody>
+                            </CCard>
 
+                            {/* Media Card */}
+                            <CCard className="mb-4">
+                                <CCardHeader>
+                                    <strong>Media Images</strong>
+                                </CCardHeader>
+                                <CCardBody>
+                                    {/* Banner Image */}
+                                    <CFormLabel htmlFor="image">Banner Image</CFormLabel>
+                                    <CFormInput
+                                        type="file"
+                                        name="image"
+                                        id="image"
+                                        accept="image/*"
+                                        onChange={handleInputChange}
+                                        className="form-file mb-2"
+                                    />
+                                    {category.preview && (
+                                        <div className="image-preview mb-3">
+                                            <img src={category.preview} alt="Preview" style={{ width: '120px', height: '80px', objectFit: 'cover' }} />
+                                        </div>
+                                    )}
+
+                                    {/* Category Icon */}
+                                    <CFormLabel htmlFor="categoryicon" className="mt-3">Category Icon</CFormLabel>
+                                    <CFormInput
+                                        type="file"
+                                        name="categoryicon"
+                                        id="cimage"
+                                        accept="image/*"
+                                        onChange={handleInputChange}
+                                        className="form-file mb-2"
+                                    />
+                                    {category.previewcateicon && (
+                                        <div className="image-preview mb-3">
+                                            <img src={category.previewcateicon} alt="Preview" style={{ width: '120px', height: '80px', objectFit: 'cover' }} />
+                                        </div>
+                                    )}
+
+                                    {/* Featured Image */}
+                                    <CFormLabel htmlFor="featuredimage" className="mt-3">Featured Image</CFormLabel>
+                                    <CFormInput
+                                        type="file"
+                                        name="featuredimage"
+                                        id="fimage"
+                                        accept="image/*"
+                                        onChange={handleInputChange}
+                                        className="form-file mb-2"
+                                    />
+                                    {category.categoryfeaturedpreview && (
+                                        <div className="image-preview mb-3">
+                                            <img src={category.categoryfeaturedpreview} alt="Preview" style={{ width: '120px', height: '80px', objectFit: 'cover' }} />
+                                        </div>
+                                    )}
+
+                                    {/* About Us Image */}
+                                    <CFormLabel htmlFor="aboutusimage" className="mt-3">About Us Image</CFormLabel>
+                                    <CFormInput
+                                        type="file"
+                                        name="aboutusimage"
+                                        id="aboutusimage"
+                                        accept="image/*"
+                                        onChange={handleInputChange}
+                                        className="form-file mb-2"
+                                    />
+                                    {category.aboutuspreview && (
+                                        <div className="image-preview mb-3">
+                                            <img src={category.aboutuspreview} alt="Preview" style={{ width: '120px', height: '80px', objectFit: 'cover' }} />
+                                        </div>
+                                    )}
+
+                                    {/* CTA Image */}
+                                    <CFormLabel htmlFor="ctaimage" className="mt-3">CTA Image</CFormLabel>
+                                    <CFormInput
+                                        type="file"
+                                        name="ctaimage"
+                                        id="ctaimage"
+                                        accept="image/*"
+                                        onChange={handleInputChange}
+                                        className="form-file mb-2"
+                                    />
+                                    {category.ctapreview && (
+                                        <div className="image-preview mb-3">
+                                            <img src={category.ctapreview} alt="Preview" style={{ width: '120px', height: '80px', objectFit: 'cover' }} />
+                                        </div>
+                                    )}
+                                </CCardBody>
+                            </CCard>
+
+                        </CCol>
+
+                        {/* Right Column (col-4) */}
+                        <CCol xs={12} md={4} className="mb-4">
+                            
+                            {/* Publish Settings */}
+                            <CCard className="mb-4">
+                                <CCardHeader>
+                                    <strong>Publish Settings</strong>
+                                </CCardHeader>
+                                <CCardBody>
+                                    <CFormLabel htmlFor="status">Status</CFormLabel>
+                                    <CFormSelect
+                                        name="status"
+                                        id="status"
+                                        value={category.status}
+                                        onChange={handleInputChange}
+                                        className="form-select mb-3"
+                                    >
+                                        <option value="active">Active</option>
+                                        <option value="inactive">Inactive</option>
+                                    </CFormSelect>
+
+                                    <CFormLabel htmlFor="parent">Parent Category</CFormLabel>
+                                    <CFormSelect
+                                        name="parent"
+                                        id="parent"
+                                        value={category.parent}
+                                        onChange={handleInputChange}
+                                        className="form-select"
+                                    >
+                                        <option value="">None (Is Parent Category)</option>
+                                        {categories.filter(cat => cat._id !== id && !cat.parent).map(cat => (
+                                            <option key={cat._id} value={cat._id}>{cat.title}</option>
+                                        ))}
+                                    </CFormSelect>
+                                </CCardBody>
+                            </CCard>
+
+                            {/* SEO Details */}
+                            <CCard className="mb-4">
+                                <CCardHeader>
+                                    <strong>SEO Settings</strong>
+                                </CCardHeader>
+                                <CCardBody>
                                     <CFormLabel htmlFor="metaTitle">Meta Title</CFormLabel>
                                     <CFormInput
                                         id="metaTitle"
@@ -334,216 +489,120 @@ const ProductCategoryUpdate = () => {
                                         value={category.metaTitle}
                                         onChange={handleInputChange}
                                         placeholder="Enter meta title"
+                                        className="form-input"
                                     />
 
-                                    <CFormLabel htmlFor="metaKeywords" className="mt-3">Meta Keywords</CFormLabel>
+                                    <CFormLabel htmlFor="metaKeywords">Meta Keywords</CFormLabel>
                                     <CFormInput
                                         id="metaKeywords"
                                         name="metaKeywords"
                                         value={category.metaKeywords}
                                         onChange={handleInputChange}
                                         placeholder="Enter meta keywords"
+                                        className="form-input"
                                     />
 
-                                    <CFormLabel htmlFor="metaDescription" className="mt-3">Meta Description</CFormLabel>
+                                    <CFormLabel htmlFor="metaDescription">Meta Description</CFormLabel>
                                     <CFormTextarea
                                         id="metaDescription"
                                         name="metaDescription"
                                         value={category.metaDescription}
                                         onChange={handleInputChange}
-                                        rows={4}
+                                        rows={3}
                                         placeholder="Enter meta description"
+                                        className="form-textarea"
                                     />
+                                </CCardBody>
+                            </CCard>
 
-                                    <CFormLabel htmlFor="status" className="mt-3">Status</CFormLabel>
-                                    <CFormSelect
-                                        name="status"
-                                        id="status"
-                                        value={category.status}
-                                        onChange={handleInputChange}
-                                    >
-                                        <option value="active">Active</option>
-                                        <option value="inactive">Inactive</option>
-                                    </CFormSelect>
+                            {/* FAQs Card */}
+                            <CCard className="mb-4">
+                                <CCardHeader>
+                                    <strong>FAQs</strong>
+                                </CCardHeader>
+                                <CCardBody>
+                                    {category.faqs.map((faq, idx) => (
+                                        <div key={idx} className="mb-4 pb-3 border-bottom">
+                                            <CFormLabel>Question #{idx + 1}</CFormLabel>
+                                            <CFormInput
+                                                value={faq.title}
+                                                onChange={(e) => handleFaqChange(idx, 'title', e.target.value)}
+                                                placeholder="Enter Question"
+                                                className="form-input mb-2"
+                                            />
 
-                                    <div className="dropzone mt-4">
-                    <label htmlFor="image">Upload Category Icon</label>
-                    <div className="dropzone-box mt-2">
-                      <input
-                        type="file"
-                        name="categoryicon"
-                        id="cimage"
-                        accept="image/*"
-                        onChange={handleInputChange}
-                        className="dropzone-input"
-                      />
-                      {category.previewcateicon ? (
-                        <img src={category.previewcateicon} alt="Preview" className="image-preview" />
-                      ) : (
-                        <p>Drag & drop or click to upload</p>
-                      )}
-                    </div>
-                  </div>
+                                            <CFormLabel>Answer</CFormLabel>
+                                            <Editor
+                                                apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
+                                                value={faq.description}
+                                                onEditorChange={(content) => handleFaqChange(idx, 'description', content)}
+                                                init={{
+                                                    height: 200,
+                                                    menubar: false,
+                                                    plugins: ['lists', 'link', 'code', 'fullscreen'],
+                                                    toolbar: 'undo redo | bold italic | bullist numlist | link | code | fullscreen',
+                                                }}
+                                            />
 
-                  <div className="dropzone mt-4">
-                    <label htmlFor="image">Upload Featured Image</label>
-                    <div className="dropzone-box mt-2">
-                      <input
-                        type="file"
-                        name="featuredimage"
-                        id="fimage"
-                        accept="image/*"
-                        onChange={handleInputChange}
-                        className="dropzone-input"
-                      />
-                      {category.categoryfeaturedpreview ? (
-                        <img src={category.categoryfeaturedpreview} alt="Preview" className="image-preview" />
-                      ) : (
-                        <p>Drag & drop or click to upload</p>
-                      )}
-                    </div>
-                  </div>
-                    <div className="dropzone mt-4">
-                    <label htmlFor="aboutusimage">Upload About Us Image</label>
+                                            <div className="text-end">
+                                                <CButton
+                                                    color="danger"
+                                                    size="sm"
+                                                    className="btn-outline-danger mt-2"
+                                                    variant="outline"
+                                                    onClick={() => removeFaq(idx)}
+                                                    disabled={category.faqs.length === 1}
+                                                >
+                                                    Remove FAQ
+                                                </CButton>
+                                            </div>
+                                        </div>
+                                    ))}
+                                    <CButton color="success" className="btn-outline-success w-100" variant="outline" onClick={addFaq}>
+                                        + Add FAQ
+                                    </CButton>
+                                </CCardBody>
+                            </CCard>
 
-                    <div className="dropzone-box mt-2">
-                    <input
-                    type="file"
-                    name="aboutusimage"
-                    id="aboutusimage"
-                    accept="image/*"
-                    onChange={handleInputChange}
-                    className="dropzone-input"
-                    />
+                            {/* Category Schema */}
+                            <CCard className="mb-4">
+                                <CCardHeader>
+                                    <strong>Structured Data (Schema)</strong>
+                                </CCardHeader>
+                                <CCardBody>
+                                    {category.schemaMarkup.map((schemaText, idx) => (
+                                        <div className="mb-3" key={idx}>
+                                            <CFormTextarea
+                                                rows={3}
+                                                value={schemaText}
+                                                onChange={(e) => handleSchemaChange(idx, e.target.value)}
+                                                placeholder="Enter JSON-LD or custom schema text"
+                                                className="form-textarea"
+                                            />
+                                            {category.schemaMarkup.length > 1 && (
+                                                <CButton
+                                                    color="danger"
+                                                    size="sm"
+                                                    variant="outline"
+                                                    className="btn-outline-danger mt-2"
+                                                    onClick={() => removeSchema(idx)}
+                                                >
+                                                    Remove
+                                                </CButton>
+                                            )}
+                                        </div>
+                                    ))}
+                                    <CButton color="success" className="btn-outline-success w-100" variant="outline" onClick={addSchema}>
+                                        + Add Schema
+                                    </CButton>
+                                </CCardBody>
+                            </CCard>
 
-                    {category.aboutuspreview ? (
-                    <img
-                    src={category.aboutuspreview}
-                    alt="Preview"
-                    className="image-preview"
-                    />
-                    ) : (
-                    <p>Drag & drop or click to upload</p>
-                    )}
-                    </div>
-                    </div>
-                    <div className="dropzone mt-4">
-                    <label htmlFor="ctaimage">Upload CTA Image</label>
-
-                    <div className="dropzone-box mt-2">
-                    <input
-                    type="file"
-                    name="ctaimage"
-                    id="ctaimage"
-                    accept="image/*"
-                    onChange={handleInputChange}
-                    className="dropzone-input"
-                    />
-
-                    {category.ctapreview ? (
-                    <img
-                    src={category.ctapreview}
-                    alt="Preview"
-                    className="image-preview"
-                    />
-                    ) : (
-                    <p>Drag & drop or click to upload</p>
-                    )}
-                    </div>
-                    </div>
-
-                            <div className="form-section">
-                                <h5 className="section-title mt-4">FAQs</h5>
-                                {category.faqs.map((faq, idx) => (
-                                <div key={idx} className="mb-3">
-                                <CFormLabel>Question #{idx + 1}</CFormLabel>
-                                <CFormInput
-                                value={faq.title}
-                                onChange={(e) =>
-                                handleFaqChange(idx, 'title', e.target.value)
-                                }
-                                placeholder="Enter Question"
-                                className="mb-2"
-                                />
-
-                                <CFormLabel>Answer</CFormLabel>
-
-                                <Editor
-                                apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
-                                value={faq.description}
-                                onEditorChange={(content) =>
-                                handleFaqChange(idx, 'description', content)
-                                }
-                                init={{
-                                height: 250,
-                                menubar: true,
-                                plugins: [
-                                'advlist', 'autolink', 'lists', 'link', 'image',
-                                'charmap', 'preview', 'anchor', 'searchreplace',
-                                'visualblocks', 'code', 'fullscreen',
-                                'insertdatetime', 'media', 'table', 'help', 'wordcount'
-                                ],
-                                toolbar:
-                                'undo redo | blocks | bold italic | alignleft aligncenter alignright | ' +
-                                'bullist numlist | link image | code fullscreen',
-                                }}
-                                />
-
-                                <div className="text-end">
-                                <CButton
-                                color="danger"
-                                size="sm"
-                                className="mt-2"
-                                variant="outline"
-                                onClick={() => removeFaq(idx)}
-                                disabled={category.faqs.length === 1}
-                                >
-                                Remove
-                                </CButton>
-                                </div>
-                                </div>
-                                ))}
-                                <CButton color="info" onClick={addFaq} variant="outline" className="mt-2">+ Add FAQ</CButton>
-                    <h5 className="section-title mt-4">Category Schema</h5>
-                    {category.schema.map((schemaText, idx) => (
-                        <div className="schema-box mb-3" key={idx}>
-                            <CFormLabel>Schema</CFormLabel>
-                            <CFormTextarea
-                                rows={3}
-                                value={schemaText}
-                                onChange={(e) => handleSchemaChange(idx, e.target.value)}
-                                placeholder="Enter category schema (JSON-LD or custom text)"
-                            />
-                            {category.schema.length > 1 && (
-                                <CButton
-                                    color="danger"
-                                    size="sm"
-                                    variant="outline"
-                                    className="mt-2"
-                                    onClick={() => removeSchema(idx)}
-                                >
-                                    Remove
-                                </CButton>
-                            )}
-                        </div>
-                    ))}
-                    <CButton color="success" className="mt-2" variant="outline" onClick={addSchema}>
-                        + Add More
-                    </CButton>
-                            </div>
-
-                        </div>
-                    </div>
-
-                            <div className="form-actions mt-4">
-                                <CButton color="primary" onClick={handleSubmit}>Update</CButton>
-                                <CButton color="secondary" className="ms-2" onClick={() => navigate('/product-categories')}>Cancel</CButton>
-                            </div>
-                        </CForm>
-                    )}
-                </CCardBody>
-            </CCard>
-        </div>
+                        </CCol>
+                    </CRow>
+                </div>
+            </CForm>
+        </>
     );
 };
 

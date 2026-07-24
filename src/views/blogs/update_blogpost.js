@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Editor } from '@tinymce/tinymce-react';
 import './blogstyle.css';
+import SEOAnalyzerCard from '../../components/SEOAnalyzerCard';
 import {
   CForm,
   CFormInput,
@@ -238,11 +239,26 @@ const EditBlogPost = () => {
                 </div>
                )}
     <CForm onSubmit={handleSubmit}>
-      <CRow className="form-container" style={{ padding: '20px' }}>
-        {/* Left Column (col-9) */}
-        <CCol xs={12} md={9} className="mb-4">
+      <div className="form-container">
+        {/* Page Action Header */}
+        <div className="page-header-row">
+          <div className="page-title-area">
+            <h3>Edit Blog Post</h3>
+            <p>Update, optimize, and manage your article settings</p>
+          </div>
+          <div className="header-actions">
+            <a href="/all-blogs" className="btn cancel-btn">Cancel</a>
+            <CButton color="primary" type="submit" className="submit-btn">
+              Save Changes
+            </CButton>
+          </div>
+        </div>
+
+        <CRow>
+          {/* Left Column (col-8) */}
+          <CCol xs={12} md={8} className="mb-4">
           <CCard>
-            <CCardHeader className="bg-primary text-white">
+            <CCardHeader>
               <strong>Blog Details</strong>
             </CCardHeader>
             <CCardBody>
@@ -297,9 +313,9 @@ const EditBlogPost = () => {
               {bannerPreview && (
                 <div className="image-preview" style={{ marginTop: '10px' }}>
                   <img
-                    src={`${APP_URL}/uploads/${bannerPreview}`}
+                    src={bannerPreview.startsWith('blob:') ? bannerPreview : `${APP_URL}/uploads/${bannerPreview}`}
                     alt="Banner Preview"
-                    style={{ width: '10%', height: 'auto', borderRadius: '8px' }}
+                    style={{ width: '120px', height: '80px', objectFit: 'cover', borderRadius: '8px' }}
                   />
                 </div>
               )}
@@ -325,15 +341,36 @@ const EditBlogPost = () => {
           </CCard>
         </CCol>
 
-        {/* Right Column (col-3) */}
-        <CCol xs={12} md={3} className="mb-4">
-          <CCard>
-            <CCardHeader className="bg-secondary text-white">
-              <strong>Meta Information</strong>
+        {/* Right Column (col-4) */}
+        <CCol xs={12} md={4} className="mb-4">
+          
+          {/* Publish Card */}
+          <CCard className="mb-4">
+            <CCardHeader>
+              <strong>Publish Status</strong>
             </CCardHeader>
             <CCardBody>
-              {/* Category Dropdown */}
-              <CFormLabel htmlFor="category" className="form-label">Category</CFormLabel>
+              <CFormLabel htmlFor="status" className="form-label">Status</CFormLabel>
+              <CFormSelect
+                id="status"
+                name="status"
+                value={post.status}
+                onChange={handleInputChange}
+                className="form-select"
+              >
+                <option value="Draft">Draft</option>
+                <option value="Published">Published</option>
+              </CFormSelect>
+            </CCardBody>
+          </CCard>
+
+          {/* Categorization Card */}
+          <CCard className="mb-4">
+            <CCardHeader>
+              <strong>Category</strong>
+            </CCardHeader>
+            <CCardBody>
+              <CFormLabel htmlFor="category" className="form-label">Assign Category</CFormLabel>
               <CFormSelect
                 id="category"
                 name="category"
@@ -349,26 +386,15 @@ const EditBlogPost = () => {
                 ))}
               </CFormSelect>
               {errors.category && <CFormText className="text-danger">{errors.category}</CFormText>}
+            </CCardBody>
+          </CCard>
 
-              {/* Meta Image Field */}
-              <CFormLabel htmlFor="metaimage" className="form-label">Meta Image</CFormLabel>
-              <CFormInput
-                id="metaimage"
-                name="metaimage"
-                type="file"
-                onChange={handleFileChange}
-                className="form-file"
-              />
-              {metaImagePreview && (
-                <div className="image-preview" style={{ marginTop: '10px' }}>
-                  <img
-                    src={`${APP_URL}/uploads/${metaImagePreview}`}
-                    alt="Meta Image Preview"
-                    style={{ width: '50%', height: 'auto', borderRadius: '8px' }}
-                  />
-                </div>
-              )}
-
+          {/* Meta Information Card */}
+          <CCard className="mb-4">
+            <CCardHeader>
+              <strong>Meta Settings</strong>
+            </CCardHeader>
+            <CCardBody>
               {/* Meta Title */}
               <CFormLabel htmlFor="metaTitle" className="form-label">Meta Title</CFormLabel>
               <CFormInput
@@ -377,6 +403,17 @@ const EditBlogPost = () => {
                 value={post.metaTitle}
                 onChange={handleInputChange}
                 placeholder="Enter meta title"
+                className="form-input"
+              />
+
+              {/* Meta Keywords */}
+              <CFormLabel htmlFor="metakeywords" className="form-label">Meta Keywords</CFormLabel>
+              <CFormInput
+                id="metakeywords"
+                name="metakeywords"
+                value={post.metakeywords}
+                onChange={handleInputChange}
+                placeholder="Enter meta keywords"
                 className="form-input"
               />
 
@@ -391,69 +428,66 @@ const EditBlogPost = () => {
                 className="form-textarea"
               />
 
-              {/* Meta Keywords */}
-              <CFormLabel htmlFor="metakeywords" className="form-label">Meta Keywords</CFormLabel>
+              {/* Meta Image Field */}
+              <CFormLabel htmlFor="metaimage" className="form-label">Meta Image</CFormLabel>
               <CFormInput
-                id="metakeywords"
-                name="metakeywords"
-                value={post.metakeywords}
-                onChange={handleInputChange}
-                placeholder="Enter meta keywords"
-                className="form-input"
+                id="metaimage"
+                name="metaimage"
+                type="file"
+                onChange={handleFileChange}
+                className="form-file"
               />
-
-              {/* Status Field */}
-              <CFormLabel htmlFor="status" className="form-label">Status</CFormLabel>
-              <CFormSelect
-                id="status"
-                name="status"
-                value={post.status}
-                onChange={handleInputChange}
-                className="form-select"
-              >
-                <option value="Draft">Draft</option>
-                <option value="Published">Published</option>
-              </CFormSelect>
+              {metaImagePreview && (
+                <div className="image-preview" style={{ marginTop: '10px' }}>
+                  <img
+                    src={metaImagePreview.startsWith('blob:') ? metaImagePreview : `${APP_URL}/uploads/${metaImagePreview}`}
+                    alt="Meta Image Preview"
+                    style={{ width: '120px', height: '80px', objectFit: 'cover', borderRadius: '8px' }}
+                  />
+                </div>
+              )}
 
               {/* Structured Data (Schema) */}
               <CFormLabel className="form-label mt-3 mb-3">Structured Data (Schema)</CFormLabel>
                 {post.schema.map((schemaText, idx) => (
-                 <div key={idx} className="mb-3">
-                  <CFormTextarea
-                      rows={3}
-                      value={schemaText}
-                      onChange={(e) => handleSchemaChange(idx, e.target.value)}
-                      placeholder="Enter JSON-LD or structured data"
-                    />
-                  {post.schema.length > 1 && (
-                      <CButton
-                        color="danger"
-                        size="sm"
-                        variant="outline"
-                        className="mt-2"
-                        onClick={() => removeSchema(idx)}
-                      >
-                        Remove
-                      </CButton>
-                    )}
-                    </div>
-                    ))}
-                <CButton
-                    color="success"
-                    size="sm"
-                    variant="outline"
-                    onClick={addSchema}
-                    className="mb-3"
-                    >
-                    Add Schema
-                </CButton>
+                  <div key={idx} className="mb-3">
+                   <CFormTextarea
+                       rows={3}
+                       value={schemaText}
+                       onChange={(e) => handleSchemaChange(idx, e.target.value)}
+                       placeholder="Enter JSON-LD or structured data"
+                       className="form-textarea"
+                     />
+                   {post.schema.length > 1 && (
+                       <CButton
+                         color="danger"
+                         size="sm"
+                         variant="outline"
+                         className="mt-2"
+                         onClick={() => removeSchema(idx)}
+                       >
+                         Remove
+                       </CButton>
+                     )}
+                     </div>
+                     ))}
+                 <CButton
+                     color="success"
+                     size="sm"
+                     variant="outline"
+                     onClick={addSchema}
+                     className="mb-3"
+                     >
+                     Add Schema
+                 </CButton>
 
-              {/* Save Button */}
-              <CButton type="submit" className="btn btn-primary w-100">Save Changes</CButton>
             </CCardBody>
           </CCard>
+
+          <SEOAnalyzerCard post={post} />
         </CCol>
       </CRow>
+      </div>
       <ToastContainer /> 
     </CForm>
     </>

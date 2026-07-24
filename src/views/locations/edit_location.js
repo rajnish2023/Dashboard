@@ -10,7 +10,7 @@ import {
 } from '@coreui/react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Editor } from '@tinymce/tinymce-react'
-import { getSingleLocation, editLocationPage } from '../../api/api'
+import { getSingleLocation, editLocationPage, fetchProducts } from '../../api/api'
 
 const MAX_GALLERY_IMAGES = 10
 const APP_URL = 'https://stonediscoveruk-apibackend.onrender.com/'
@@ -423,20 +423,32 @@ const EditLocation = () => {
     metaKeywords: '',
   })
 
-  const [gallery, setGallery] = useState({ images: [], preview: [], altTexts: [] })
+  const [productsList, setProductsList] = useState([])
+  const [selectedProducts, setSelectedProducts] = useState([])
+  const [searchQuery, setSearchQuery] = useState('')
+
   const [faqs, setFaqs] = useState([{ id: Date.now(), question: '', answer: '' }])
   const [banner, setBanner] = useState(null)
   const [bannerPreview, setBannerPreview] = useState('')
 
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
-  const [galleryModalVisible, setGalleryModalVisible] = useState(false)
-  const [isDraggingGallery, setIsDraggingGallery] = useState(false)
   const [schemas, setSchemas] = useState([{ id: Date.now(), code: '' }])
 
   const bannerInputRef = useRef(null)
-  const galleryInputRef = useRef(null)
  
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        const res = await fetchProducts();
+        setProductsList(res.data.data || []);
+      } catch (err) {
+        console.error('Failed to load products:', err);
+      }
+    };
+    loadProducts();
+  }, []);
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -457,13 +469,8 @@ const EditLocation = () => {
 
         if (data.banner) setBannerPreview(APP_URL +'uploads/'+data.banner)
 
-        if (data.galleries?.length) {
-          const g = data.galleries[0]
-          setGallery({
-            images: [],
-            preview: g.images.map((img) => APP_URL +'uploads/'+img),
-            altTexts: g.altTexts || [],
-          })
+        if (data.products?.length) {
+          setSelectedProducts(data.products.map(p => (p._id || p).toString()))
         }
 
         if (data.faqs?.length) {
@@ -489,14 +496,6 @@ const EditLocation = () => {
     }
     fetchData()
   }, [id])
-
-  useEffect(() => {
-    return () => {
-      gallery.preview.forEach((url) => {
-        if (url.startsWith('blob:')) URL.revokeObjectURL(url)
-      })
-    }
-  }, [gallery.preview])
 
   useEffect(() => {
     return () => {
@@ -535,36 +534,6 @@ const EditLocation = () => {
     if (bannerInputRef.current) bannerInputRef.current.value = ''
   }
 
-  const handleGalleryImages = (files) => {
-    const arr = Array.from(files || [])
-    if (!arr.length) return
-    if (gallery.preview.length + arr.length > MAX_GALLERY_IMAGES) {
-      alert(`Max ${MAX_GALLERY_IMAGES} images`)
-      return
-    }
-    setGallery((prev) => ({
-      images: [...prev.images, ...arr],
-      preview: [...prev.preview, ...arr.map((f) => URL.createObjectURL(f))],
-      altTexts: [...prev.altTexts, ...arr.map(() => '')],
-    }))
-    setErrors((p) => ({ ...p, gallery: '' }))
-  }
-
-  const handleAltTextChange = (i, v) => {
-    const updated = [...gallery.altTexts]
-    updated[i] = v
-    setGallery((prev) => ({ ...prev, altTexts: updated }))
-  }
-
-  const removeGalleryImage = (i) => {
-    const images = [...gallery.images]
-    const preview = [...gallery.preview]
-    const altTexts = [...gallery.altTexts]
-    images.splice(i, 1)
-    preview.splice(i, 1)
-    altTexts.splice(i, 1)
-    setGallery({ images, preview, altTexts })
-  }
   const handleFaqChange = (id, field, value) =>
     setFaqs((p) => p.map((f) => (f.id === id ? { ...f, [field]: value } : f)))
   const addFaq = () => setFaqs((p) => [...p, { id: Date.now(), question: '', answer: '' }])
@@ -580,7 +549,6 @@ const EditLocation = () => {
     const err = {}
     if (!location.title.trim()) err.title = 'Title is required'
     if (!location.description.trim()) err.description = 'Description is required'
-    if (!gallery.preview.length) err.gallery = 'At least one gallery image is required'
     setErrors(err)
     return Object.keys(err).length === 0
   }
@@ -598,9 +566,7 @@ const EditLocation = () => {
 
     formData.append('faqs', JSON.stringify(faqs))
     formData.append('schemas', JSON.stringify(schemas))
-    formData.append('galleryMeta', JSON.stringify({ altTexts: gallery.altTexts }))
-
-    gallery.images.forEach((img) => formData.append('gallery_0', img))
+    formData.append('products', JSON.stringify(selectedProducts))
 
     try {
       await editLocationPage(token, id, formData)
@@ -716,49 +682,39 @@ const EditLocation = () => {
                   </div>
                 </Field>
 
-                <Field label="Gallery Images" error={errors.gallery} mt={20}>
-                  <div
-                    style={S.galleryLaunch}
-                    onClick={() => setGalleryModalVisible(true)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) =>
-                      (e.key === 'Enter' || e.key === ' ') && setGalleryModalVisible(true)
-                    }
-                  >
-                    <div style={S.galleryLaunchIcon}>+</div>
-                    <div>
-                      <p style={S.galleryLaunchTitle}>
-                        {gallery.preview.length
-                          ? `${gallery.preview.length} image(s) uploaded`
-                          : 'Upload Gallery Images'}
-                      </p>
-                      <p style={S.galleryLaunchSub}>
-                        {gallery.preview.length
-                          ? 'Click to manage images and edit alt tags'
-                          : 'Click to open the gallery manager — supports drag & drop'}
-                      </p>
-                    </div>
-                  </div>
-
-                  {gallery.preview.length > 0 && (
-                    <div style={S.miniGrid}>
-                      {gallery.preview.map((src, i) => (
-                        <div key={i} style={S.miniCard}>
-                          <img src={src} alt={gallery.altTexts[i]} style={S.miniImg} />
-                          <button
-                            type="button"
-                            style={S.miniRemove}
-                            onClick={() => removeGalleryImage(i)}
-                          >×</button>
-                          <p style={S.miniLabel} title={gallery.images[i]?.name}>
-                            {truncate(gallery.images[i]?.name || `img-${i + 1}`)}
-                          </p>
-                          <p style={S.miniAlt}>{gallery.altTexts[i] || 'No alt text'}</p>
+                <Field label="Associated Products" error={errors.products} mt={20}>
+                  <input
+                    style={{ ...S.input, marginBottom: 12 }}
+                    placeholder="Search products by title..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                  <div style={{ maxHeight: 250, overflowY: 'auto', border: '1.5px solid #e2e8f0', borderRadius: 10, padding: '12px 16px', backgroundColor: '#f8fafc' }}>
+                    {productsList.filter(p => p.title.toLowerCase().includes(searchQuery.toLowerCase())).map(p => {
+                      const isChecked = selectedProducts.includes(p._id.toString());
+                      return (
+                        <div key={p._id} style={{ display: 'flex', alignItems: 'center', padding: '6px 0' }}>
+                          <input
+                            type="checkbox"
+                            id={`prod-${p._id}`}
+                            checked={isChecked}
+                            onChange={() => {
+                              if (isChecked) {
+                                setSelectedProducts(selectedProducts.filter(id => id.toString() !== p._id.toString()));
+                              } else {
+                                setSelectedProducts([...selectedProducts, p._id.toString()]);
+                              }
+                            }}
+                            style={{ marginRight: 10, width: 16, height: 16, cursor: 'pointer' }}
+                          />
+                          <label htmlFor={`prod-${p._id}`} style={{ cursor: 'pointer', fontSize: 13, color: '#334155', userSelect: 'none', margin: 0, fontWeight: 500 }}>
+                            {p.title}
+                          </label>
                         </div>
-                      ))}
-                    </div>
-                  )}
+                      );
+                    })}
+                    {productsList.length === 0 && <p style={{ color: '#94a3b8', fontSize: 13, textAlign: 'center', margin: 0 }}>No products available.</p>}
+                  </div>
                 </Field>
               </SectionCard>
               <SectionCard title="Frequently Asked Questions">
@@ -908,122 +864,7 @@ const EditLocation = () => {
           </div>
         </CForm>
       )}
-      <CModal
-        visible={galleryModalVisible}
-        onClose={() => setGalleryModalVisible(false)}
-        size="xl"
-        scrollable
-      >
-        <CModalHeader style={{ borderBottom: '1px solid #f1f5f9', padding: '16px 24px' }}>
-          <CModalTitle
-            style={{ fontFamily: "'DM Sans', sans-serif", fontWeight: 700, fontSize: 16 }}
-          >
-            Gallery Manager
-          </CModalTitle>
-        </CModalHeader>
 
-        <CModalBody style={{ padding: '24px', fontFamily: "'DM Sans', sans-serif" }}>
-          <div style={S.statsRow}>
-            {[
-              { label: 'Uploaded', value: gallery.preview.length },
-              { label: 'Remaining', value: MAX_GALLERY_IMAGES - gallery.preview.length },
-              { label: 'Alt Tags', value: gallery.altTexts.filter(Boolean).length },
-            ].map(({ label, value }) => (
-              <div key={label} style={S.statBox}>
-                <div style={S.statNum}>{value}</div>
-                <div style={S.statLabel}>{label}</div>
-              </div>
-            ))}
-          </div>
-          <div
-            style={S.modalDropzone(isDraggingGallery)}
-            onClick={() => galleryInputRef.current?.click()}
-            onDrop={(e) => {
-              e.preventDefault()
-              setIsDraggingGallery(false)
-              handleGalleryImages(e.dataTransfer.files)
-            }}
-            onDragOver={(e) => { e.preventDefault(); setIsDraggingGallery(true) }}
-            onDragLeave={(e) => { e.preventDefault(); setIsDraggingGallery(false) }}
-          >
-            <input
-              ref={galleryInputRef}
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={(e) => handleGalleryImages(e.target.files)}
-              style={{ display: 'none' }}
-            />
-            <div style={{ fontSize: 32, marginBottom: 8 }}>📂</div>
-            <p style={{ ...S.uploadTitle, marginBottom: 4 }}>
-              {isDraggingGallery ? 'Release to upload' : 'Drag & drop images here'}
-            </p>
-            <p style={S.uploadSub}>or click anywhere to browse — up to {MAX_GALLERY_IMAGES} images total</p>
-            <button
-              type="button"
-              onClick={(e) => { e.stopPropagation(); galleryInputRef.current?.click() }}
-              style={{
-                marginTop: 14,
-                padding: '8px 22px',
-                background: 'linear-gradient(135deg,#6366f1,#8b5cf6)',
-                color: '#fff',
-                border: 'none',
-                borderRadius: 8,
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              Browse Files
-            </button>
-            <p style={{ ...S.uploadSub, marginTop: 8 }}>JPG, PNG, WEBP supported</p>
-          </div>
-          {gallery.preview.length > 0 && (
-            <div style={S.modalGrid}>
-              {gallery.preview.map((src, i) => (
-                <div key={i} style={S.modalCard}>
-                  <img src={src} alt={gallery.altTexts[i]} style={S.modalImg} />
-                  <button
-                    type="button"
-                    style={{ ...S.removeBtn, top: 8, right: 8 }}
-                    onClick={() => removeGalleryImage(i)}
-                  >×</button>
-                  <div style={{ padding: '8px 10px 10px' }}>
-                    <p
-                      style={{
-                        ...S.miniLabel,
-                        background: 'transparent',
-                        border: 0,
-                        padding: 0,
-                        marginBottom: 6,
-                      }}
-                      title={gallery.images[i]?.name}
-                    >
-                      {truncate(gallery.images[i]?.name || `Image ${i + 1}`)}
-                    </p>
-                    <input
-                      style={{ ...S.input, fontSize: 12, padding: '7px 10px' }}
-                      value={gallery.altTexts[i]}
-                      onChange={(e) => handleAltTextChange(i, e.target.value)}
-                      placeholder="Alt text…"
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </CModalBody>
-
-        <CModalFooter style={{ borderTop: '1px solid #f1f5f9', padding: '14px 24px' }}>
-          <button
-            type="button"
-            style={S.submitBtn}
-            onClick={() => setGalleryModalVisible(false)}
-          >
-            Done — Save Gallery
-          </button>
-        </CModalFooter>
-      </CModal>
     </div>
   )
 }

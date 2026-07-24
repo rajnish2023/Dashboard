@@ -28,7 +28,10 @@ const ProductManagement = () => {
     setLoading(true);
     try {
       const response = await fetchProducts();
-      setProducts(Array.isArray(response.data.data) ? response.data.data : []);
+      const data = Array.isArray(response.data.data) ? response.data.data : [];
+      // Sort descending (newest first) by default on the frontend
+      const sortedProducts = [...data].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+      setProducts(sortedProducts);
     } catch (error) {
       console.error('Error fetching products:', error);
       setProducts([]);
@@ -61,34 +64,47 @@ const ProductManagement = () => {
 
   const handleToggleStatus = async (product) => {
     const updatedStatus = product.status === 'active' ? 'inactive' : 'active';
+    // Optimistic update
+    setProducts(prev =>
+      prev.map(prod =>
+        prod._id === product._id ? { ...prod, status: updatedStatus } : prod
+      )
+    );
+
     try {
       await updateProductStatus(product._id, updatedStatus);
-      setProducts(prev =>
-        prev.map(prod =>
-          prod._id === product._id ? { ...prod, status: updatedStatus } : prod
-        )
-      );
     } catch (error) {
       console.error('Failed to update status:', error);
+      // Revert on failure
+      setProducts(prev =>
+        prev.map(prod =>
+          prod._id === product._id ? { ...prod, status: product.status } : prod
+        )
+      );
     }
   };
 
   const handleToggleNoIndex = async (product) => {
-  const updatedValue = !product.noIndex;
-  try {
-    await updateProductNoIndex(product._id, updatedValue);
-
+    const updatedValue = !product.noIndex;
+    // Optimistic update
     setProducts(prev =>
       prev.map(prod =>
-        prod._id === product._id
-          ? { ...prod, noIndex: updatedValue }
-          : prod
+        prod._id === product._id ? { ...prod, noIndex: updatedValue } : prod
       )
     );
-  } catch (error) {
-    console.error('Failed to update noindex:', error);
-  }
-};
+
+    try {
+      await updateProductNoIndex(product._id, updatedValue);
+    } catch (error) {
+      console.error('Failed to update noindex:', error);
+      // Revert on failure
+      setProducts(prev =>
+        prev.map(prod =>
+          prod._id === product._id ? { ...prod, noIndex: product.noIndex } : prod
+        )
+      );
+    }
+  };
 
   const filteredProducts = products.filter((product) =>
     (product.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -139,7 +155,10 @@ const ProductManagement = () => {
               <CTableHeaderCell>{index + 1}</CTableHeaderCell>
               <CTableDataCell>{prod.title}</CTableDataCell>
               <CTableDataCell>{prod.sku}</CTableDataCell>
-              <CTableDataCell>{prod.category.title}</CTableDataCell>
+              <CTableDataCell>
+                {prod.category?.title || 'No Category'}
+                {prod.subcategory?.title ? ` > ${prod.subcategory.title}` : ''}
+              </CTableDataCell>
               <CTableDataCell>
                 <CFormSwitch
                   id={`status-switch-${prod._id}`}
@@ -157,8 +176,10 @@ const ProductManagement = () => {
               />
               </CTableDataCell>
               <CTableDataCell>
-                <CButton href={`/update-product/${prod._id}`} className="mx-2" color="primary" variant="outline">Edit</CButton>
-                <CButton onClick={() => handleDeleteClick(prod)} color="danger" variant="outline">Delete</CButton>
+                <div className="d-flex gap-2">
+                  <CButton href={`/update-product/${prod._id}`} color="primary" variant="outline">Edit</CButton>
+                  <CButton onClick={() => handleDeleteClick(prod)} color="danger" variant="outline">Delete</CButton>
+                </div>
               </CTableDataCell>
             </CTableRow>
           ))}

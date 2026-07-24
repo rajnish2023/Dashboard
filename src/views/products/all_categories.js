@@ -77,15 +77,23 @@ const ProductCategory = () => {
 
   const handleToggleStatus = async (category) => {
     const updatedStatus = category.status === 'active' ? 'inactive' : 'active';
+    // Optimistic update
+    setCategories(prev =>
+      prev.map(cat =>
+        cat._id === category._id ? { ...cat, status: updatedStatus } : cat
+      )
+    );
+
     try {
       await updateProductCategoryStatus(category._id, updatedStatus);
-      setCategories(prev =>
-        prev.map(cat =>
-          cat._id === category._id ? { ...cat, status: updatedStatus } : cat
-        )
-      );
     } catch (error) {
       console.error('Failed to update status:', error);
+      // Revert on failure
+      setCategories(prev =>
+        prev.map(cat =>
+          cat._id === category._id ? { ...cat, status: category.status } : cat
+        )
+      );
     }
   };
 
@@ -125,6 +133,7 @@ const ProductCategory = () => {
           <CTableRow>
             <CTableHeaderCell>#</CTableHeaderCell>
             <CTableHeaderCell>Title</CTableHeaderCell>
+            <CTableHeaderCell>Parent Category</CTableHeaderCell>
             <CTableHeaderCell>Image</CTableHeaderCell>
             <CTableHeaderCell>Status</CTableHeaderCell>
             <CTableHeaderCell>Action</CTableHeaderCell>
@@ -135,6 +144,7 @@ const ProductCategory = () => {
             <CTableRow key={cat._id}>
               <CTableHeaderCell>{index + 1}</CTableHeaderCell>
               <CTableDataCell>{cat.title}</CTableDataCell>
+              <CTableDataCell>{cat.parent ? cat.parent.title : 'None'}</CTableDataCell>
               <CTableDataCell>
                 <img
                   src={`${APP_URL}/uploads/${cat.image}`}
@@ -152,8 +162,10 @@ const ProductCategory = () => {
                 />
               </CTableDataCell>
               <CTableDataCell>
-                <CButton href={`/update-product-category/${cat._id}`} className="mx-2" color="primary" variant="outline">Edit</CButton>
-                <CButton onClick={() => handleDeleteClick(cat)} color="danger" variant="outline">Delete</CButton>
+                <div className="d-flex gap-2">
+                  <CButton href={`/update-product-category/${cat._id}`} color="primary" variant="outline">Edit</CButton>
+                  <CButton onClick={() => handleDeleteClick(cat)} color="danger" variant="outline">Delete</CButton>
+                </div>
               </CTableDataCell>
             </CTableRow>
           ))}
