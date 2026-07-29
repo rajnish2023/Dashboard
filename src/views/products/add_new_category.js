@@ -180,12 +180,15 @@ else if (name === 'ctaimage') {
 
     const formData = new FormData();
     Object.entries(category).forEach(([key, value]) => {
-      if (key === 'preview') return;
+      if (['preview', 'previewcateicon', 'categoryfeaturedpreview', 'aboutuspreview', 'ctapreview'].includes(key)) return;
+      
       if (key === 'faqs' || key === 'schemaMarkup') {
         formData.append(key, JSON.stringify(value));
       }
        else if (Array.isArray(value)) {
         value.forEach(val => formData.append(key, val));
+      } else if (key === 'parent' && (value === '' || value === null)) {
+        formData.append(key, 'none');
       } else if (value) {
         formData.append(key, value);
       }
