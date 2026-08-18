@@ -441,6 +441,8 @@ const CreateLocation = () => {
     status: 'active',
     banner: null,
     bannerPreview: '',
+    galleryImages: [],
+    galleryPreview: [],
     metaTitle: '',
     metaDescription: '',
     metaKeywords: '',
@@ -488,9 +490,31 @@ const CreateLocation = () => {
       }))
       setErrors((p) => ({ ...p, banner: '' }))
       return
+    } else if (name === 'galleryImages') {
+      const fileArray = Array.from(files)
+      setLocation((p) => ({
+        ...p,
+        galleryImages: [...p.galleryImages, ...fileArray],
+        galleryPreview: [...p.galleryPreview, ...fileArray.map(file => URL.createObjectURL(file))]
+      }))
+      return
     }
     setLocation((p) => ({ ...p, [name]: value }))
   }
+
+  const handleRemoveGalleryImage = (index) => {
+    setLocation((p) => {
+      const newImages = [...p.galleryImages];
+      const newPreview = [...p.galleryPreview];
+      newImages.splice(index, 1);
+      newPreview.splice(index, 1);
+      return {
+        ...p,
+        galleryImages: newImages,
+        galleryPreview: newPreview,
+      };
+    });
+  };
 
   const handleEditorChange = (content) =>
     setLocation((p) => ({ ...p, description: content }))
@@ -529,10 +553,17 @@ const CreateLocation = () => {
     setLoading(true)
     const formData = new FormData()
     Object.entries(location).forEach(([k, v]) => {
-      if (k === 'bannerPreview') return
+      if (k === 'bannerPreview' || k === 'galleryPreview') return
       else if (k === 'banner' && !v) return
+      else if (k === 'galleryImages') {
+          v.forEach(file => formData.append('gallery_0', file))
+      }
       else formData.append(k, v)
     })
+    
+    const galleriesData = [{ altTexts: location.galleryImages.map(() => '') }];
+    formData.append('galleries', JSON.stringify(galleriesData));
+    
     formData.append('products', JSON.stringify(selectedProducts))
     formData.append('schemas', JSON.stringify(schemas))
     formData.append('faqs', JSON.stringify(faqs))
@@ -651,6 +682,38 @@ const CreateLocation = () => {
                         <div style={S.uploadIcon}>🖼️</div>
                         <p style={S.uploadTitle}>Drop banner here or click to upload</p>
                         <p style={S.uploadSub}>JPG, PNG, WEBP — recommended 1200×400</p>
+                      </div>
+                    )}
+                  </div>
+                </Field>
+
+                <Field label="Featured Image" mt={20}>
+                  <div style={{ border: '2px dashed #e2e8f0', borderRadius: 12, padding: 24, background: '#f8fafc', textAlign: 'center' }}>
+                    <label style={{ cursor: 'pointer', display: 'block' }}>
+                      <div style={S.uploadIcon}>📸</div>
+                      <p style={S.uploadTitle}>Click to upload gallery images</p>
+                      <p style={S.uploadSub}>You can select multiple files</p>
+                      <input
+                        type="file"
+                        name="galleryImages"
+                        accept="image/*"
+                        multiple
+                        onChange={handleInputChange}
+                        style={{ display: 'none' }}
+                      />
+                    </label>
+                    {location.galleryPreview.length > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 20 }}>
+                        {location.galleryPreview.map((img, idx) => (
+                          <div key={idx} style={{ position: 'relative', width: 80, height: 80 }}>
+                            <img src={img} alt={`Preview ${idx}`} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 8, border: '1px solid #e2e8f0' }} />
+                            <button
+                              type="button"
+                              style={{ ...S.removeBtn, top: -8, right: -8, width: 22, height: 22, fontSize: 12 }}
+                              onClick={() => handleRemoveGalleryImage(idx)}
+                            >×</button>
+                          </div>
+                        ))}
                       </div>
                     )}
                   </div>

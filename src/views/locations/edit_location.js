@@ -431,6 +431,10 @@ const EditLocation = () => {
   const [banner, setBanner] = useState(null)
   const [bannerPreview, setBannerPreview] = useState('')
 
+  const [galleryImages, setGalleryImages] = useState([])
+  const [galleryPreview, setGalleryPreview] = useState([])
+  const [existingGallery, setExistingGallery] = useState([])
+
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
   const [schemas, setSchemas] = useState([{ id: Date.now(), code: '' }])
@@ -468,6 +472,10 @@ const EditLocation = () => {
         })
 
         if (data.banner) setBannerPreview(APP_URL +'uploads/'+data.banner)
+            
+        if (data.galleries && data.galleries.length > 0) {
+            setExistingGallery(data.galleries[0].images || [])
+        }
 
         if (data.products?.length) {
           setSelectedProducts(data.products.map(p => (p._id || p).toString()))
@@ -519,6 +527,11 @@ const EditLocation = () => {
       setBannerPreview(file ? URL.createObjectURL(file) : '')
       setErrors((p) => ({ ...p, banner: '' }))
       return
+    } else if (name === 'galleryImages') {
+      const fileArray = Array.from(files)
+      setGalleryImages((prev) => [...prev, ...fileArray])
+      setGalleryPreview((prev) => [...prev, ...fileArray.map(file => URL.createObjectURL(file))])
+      return
     }
     setField(name, value)
   }
@@ -532,6 +545,27 @@ const EditLocation = () => {
     setBanner(null)
     setBannerPreview('')
     if (bannerInputRef.current) bannerInputRef.current.value = ''
+  }
+
+  const handleRemoveGalleryImage = (index) => {
+    setGalleryImages((prev) => {
+      const newImages = [...prev]
+      newImages.splice(index, 1)
+      return newImages
+    })
+    setGalleryPreview((prev) => {
+      const newPreview = [...prev]
+      newPreview.splice(index, 1)
+      return newPreview
+    })
+  }
+
+  const handleRemoveExistingGalleryImage = (index) => {
+    setExistingGallery((prev) => {
+      const newImages = [...prev]
+      newImages.splice(index, 1)
+      return newImages
+    })
   }
 
   const handleFaqChange = (id, field, value) =>
@@ -563,6 +597,11 @@ const EditLocation = () => {
     Object.entries(location).forEach(([key, value]) => formData.append(key, value))
 
     if (banner) formData.append('banner', banner)
+
+    galleryImages.forEach(file => formData.append('gallery_0', file))
+    
+    const galleriesData = [{ images: existingGallery, altTexts: [...existingGallery.map(() => ''), ...galleryImages.map(() => '')] }];
+    formData.append('galleries', JSON.stringify(galleriesData));
 
     formData.append('faqs', JSON.stringify(faqs))
     formData.append('schemas', JSON.stringify(schemas))
@@ -677,6 +716,49 @@ const EditLocation = () => {
                         <div style={S.uploadIcon}>🖼️</div>
                         <p style={S.uploadTitle}>Drop banner here or click to upload</p>
                         <p style={S.uploadSub}>JPG, PNG, WEBP — recommended 1200×400</p>
+                      </div>
+                    )}
+                  </div>
+                </Field>
+
+                <Field label="Featured Image" mt={20}>
+                  <div style={{ border: '2px dashed #e2e8f0', borderRadius: 12, padding: 24, background: '#f8fafc', textAlign: 'center' }}>
+                    <label style={{ cursor: 'pointer', display: 'block' }}>
+                      <div style={S.uploadIcon}>📸</div>
+                      <p style={S.uploadTitle}>Click to upload gallery images</p>
+                      <p style={S.uploadSub}>You can select multiple files</p>
+                      <input
+                        type="file"
+                        name="galleryImages"
+                        accept="image/*"
+                        multiple
+                        onChange={handleInputChange}
+                        style={{ display: 'none' }}
+                      />
+                    </label>
+
+                    {(existingGallery.length > 0 || galleryPreview.length > 0) && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 20 }}>
+                        {existingGallery.map((img, idx) => (
+                          <div key={`existing-${idx}`} style={{ position: 'relative', width: 80, height: 80 }}>
+                            <img src={APP_URL + 'uploads/' + img} alt={`Existing ${idx}`} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 8, border: '1px solid #e2e8f0' }} />
+                            <button
+                              type="button"
+                              style={{ ...S.removeBtn, top: -8, right: -8, width: 22, height: 22, fontSize: 12 }}
+                              onClick={() => handleRemoveExistingGalleryImage(idx)}
+                            >×</button>
+                          </div>
+                        ))}
+                        {galleryPreview.map((img, idx) => (
+                          <div key={`new-${idx}`} style={{ position: 'relative', width: 80, height: 80 }}>
+                            <img src={img} alt={`Preview ${idx}`} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 8, border: '1px solid #e2e8f0' }} />
+                            <button
+                              type="button"
+                              style={{ ...S.removeBtn, top: -8, right: -8, width: 22, height: 22, fontSize: 12 }}
+                              onClick={() => handleRemoveGalleryImage(idx)}
+                            >×</button>
+                          </div>
+                        ))}
                       </div>
                     )}
                   </div>
