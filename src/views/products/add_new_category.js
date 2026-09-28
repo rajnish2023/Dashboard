@@ -17,6 +17,7 @@ const ProductCategory = () => {
     title: '',
     slug: '',
     shortdescription:'',
+    sectionDescription: '',
     extDescription: '',
     description: '',
     status: 'active',
@@ -65,6 +66,10 @@ const ProductCategory = () => {
 
     const handleExtDescriptionChange = (content) => {
      setCategory(prev => ({ ...prev, extDescription: content }));
+};
+
+    const handleSectionDescriptionChange = (content) => {
+     setCategory(prev => ({ ...prev, sectionDescription: content }));
 };
 
   const handleInputChange = (e) => {
@@ -277,6 +282,20 @@ else if (name === 'ctaimage') {
                     className="form-textarea"
                   />
                   {errors.shortdescription && <CFormText className="text-danger">{errors.shortdescription}</CFormText>}
+
+                  <CFormLabel className="mt-3">Section Description</CFormLabel>
+                  <Editor
+                    apiKey="xm2jl4fyvmnopu9ylxubcadd6h1xjveyxec2bk2mtk3536yq"
+                    value={category.sectionDescription}
+                    onEditorChange={handleSectionDescriptionChange}
+                    init={{
+                      height: 300,
+                      menubar: true,
+                      plugins: ['image', 'link', 'code', 'lists', 'table', 'fullscreen'],
+                      toolbar: 'undo redo | bold italic | alignleft aligncenter alignright | image | link | code | fullscreen | numlist bullist',
+                      content_style: 'h1,h2,h3,h4,h5,h6 { color: #000; }',
+                    }}
+                  />
 
                   <CFormLabel className="mt-3">Extra Short Description</CFormLabel>
                   <Editor
