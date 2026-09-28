@@ -18,6 +18,7 @@ const CreateProduct = () => {
         sku: '',
         brand: 'StoneDiscover',
         description: '',
+        shortDescription: '',
         price: '',
         stock: '',
         category: '',
@@ -360,6 +361,16 @@ const CreateProduct = () => {
                                         </div>
                                     </div>
                                     {errors.images && <CFormText className="text-danger">{errors.images}</CFormText>}
+
+                                    <CFormLabel htmlFor="shortDescription" className="mt-3">Short Description</CFormLabel>
+                                    <CFormTextarea
+                                        id="shortDescription"
+                                        name="shortDescription"
+                                        value={product.shortDescription}
+                                        onChange={handleInputChange}
+                                        rows={3}
+                                        placeholder="Enter short description"
+                                    />
 
                                     <CFormLabel htmlFor="description" className="mt-3">Description</CFormLabel>
                                     <Editor

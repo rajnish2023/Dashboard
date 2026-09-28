@@ -17,7 +17,7 @@ const UpdateProduct = () => {
 
     const [product, setProduct] = useState({
         title: '', slug: '', sku: '', brand: 'StoneDiscover',
-        description: '', price: '', stock: '', category: '', subcategory: '',
+        description: '', shortDescription: '', price: '', stock: '', category: '', subcategory: '',
         status: 'active', images: [], preview: [], existingImages: [],
         metaTitle: '', metaDescription: '', metaKeywords: '',
         faqs: [{ title: '', description: '' }],
@@ -310,6 +310,16 @@ const UpdateProduct = () => {
                                             </div>
                                         ))}
                                     </div>
+
+                                    <CFormLabel className="mt-3" htmlFor="shortDescription">Short Description</CFormLabel>
+                                    <CFormTextarea 
+                                        id="shortDescription" 
+                                        name="shortDescription" 
+                                        value={product.shortDescription || ''} 
+                                        onChange={handleInputChange} 
+                                        rows={3} 
+                                        placeholder="Enter short description" 
+                                    />
 
                                     <CFormLabel className="mt-3" htmlFor="description">Description</CFormLabel>
                                     <Editor
